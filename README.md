@@ -11,3 +11,11 @@ Dane biegów zostają w telefonie (pamięć Chrome + automatyczna kopia JSON w P
 Osobna apka w folderze `rwa/`: neuromobilizacja, rozciąganie w klęku, ptak‑pies – licznik powtórzeń, minutnik, przerwy i historia bólu 0–10.
 
 Adres: https://mluczak91.github.io/bieznia/rwa/
+
+## Drzewo genealogiczne
+
+Osobna apka w folderze `drzewo/`: osoby, rodzice, partnerzy, dzieci, zdjęcia, kopia zapasowa i eksport GEDCOM. Działa bez internetu.
+
+Adres: https://mluczak91.github.io/bieznia/drzewo/
+
+Osoby i zdjęcia zostają w telefonie (pamięć Chrome), a kopię zapisujesz przyciskiem „Kopia”. Repozytorium jest publiczne, więc nie wrzucaj tu plików `drzewo-kopia-*.json` ani `.ged`.
