@@ -86,7 +86,7 @@ input::placeholder{color:var(--soft);opacity:.85}
 .trunk{width:3.5px;height:22px;background:var(--branch)}
 #start{background:var(--sun);color:var(--sunink);font-weight:700;font-size:21px;padding:16px 30px;border-radius:5px 28px 5px 28px;margin-bottom:28px}
 #demo,.lnk{color:#fff;text-decoration:underline;text-underline-offset:4px;margin-top:8px}
-#toast{position:fixed;left:50%;translate:-50% 0;top:66px;background:var(--ink);color:var(--panel);padding:4px 8px 4px 18px;border-radius:12px;display:flex;align-items:center;gap:8px;z-index:9;max-width:calc(100% - 24px);min-height:48px}
+#toast{position:absolute;left:12px;right:12px;margin-inline:auto;width:fit-content;top:10px;background:var(--ink);color:var(--panel);padding:4px 8px 4px 18px;border-radius:12px;display:flex;align-items:center;gap:8px;z-index:9;min-height:48px}
 #toast button{color:inherit;font-weight:700;text-decoration:underline;flex:none}
 @media(max-width:719px){#panel{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:60%;border-radius:20px 20px 0 0;z-index:3;padding-top:14px}#panel.tall{max-height:94%}header h1{font-size:19px}header button{padding-inline:10px;font-size:16px}header{gap:5px;padding-inline:12px}}
 @media(max-width:380px){header h1{font-size:16px}}
@@ -102,8 +102,8 @@ input::placeholder{color:var(--soft);opacity:.85}
 <button id="start">Zacznij od siebie</button>
 <h2>Kto był przed Tobą?</h2><p>Dodaj siebie, potem rodziców i dziadków. Wystarczy imię, daty i miejsca dopiszesz, kiedy je ustalisz.</p><button id="demo">Najpierw pokaż przykład</button><button id="intoB" class="lnk">Wczytaj kopię zapasową</button></div></div>
 <aside id="panel" hidden aria-label="Szczegóły"></aside>
-</main>
 <div id="toast" role="status" hidden><span></span><button>Cofnij</button></div>
+</main>
 <div id="photo" role="dialog" aria-modal="true" aria-label="Zdjęcie" hidden></div>
 <input type="file" id="back" accept="application/json,.json" hidden>
 <input type="file" id="file" accept="image/*" multiple hidden>
@@ -112,6 +112,7 @@ input::placeholder{color:var(--soft);opacity:.85}
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const local=window.DRZEWO_LOCAL;let W=156;const H=88,GX=22,GP=38,GY=74;
+let KD={},UN={};
 let remote=new Map(),out=new Map(),P={},U={},db=null,dl=null,assets=null,busy=null,demo=null,loaded=false,flushing=false,failed='',stale=false;
 let S={focus:null,sel:null,panel:null},undo=[],view={x:0,y:0,k:1},L=null;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -126,6 +127,9 @@ function rebuild(){
   for(const p of Object.values(P))p.parents=p.parents.filter(x=>P[x]&&x!==p.id).slice(0,2);
   for(const p of Object.values(P))p.photos=Array.isArray(p.photos)?p.photos.filter(x=>typeof x=='string'&&/^[\w-]{8,80}$/.test(x)):[];
   W=Object.values(P).some(p=>p.photos.length)?208:156;
+  KD={};UN={};for(const p of Object.values(P))for(const x of p.parents)(KD[x]??=[]).push(p.id);
+  for(const l of Object.values(KD))l.sort(byAge);
+  for(const u of Object.values(U)){(UN[u.a]??=[]).push(u);if(u.b!=u.a)(UN[u.b]??=[]).push(u)}
   if(!P[S.focus]){let f;try{f=localStorage.getItem('drzewo-focus')}catch{}
     S.focus=P[f]?f:Object.values(P).sort((a,b)=>(a.created||0)-(b.created||0))[0]?.id||null}
   if(!P[S.sel])S.sel=null;
@@ -136,11 +140,14 @@ function commit(ops,msg,keep){
   const before=ops.map(([k])=>[k,raw(k)]).reverse();
   for(const[k,d]of ops)if(demo){d?demo.set(k,d):demo.delete(k)}else{out.delete(k);out.set(k,d)}
   if(!keep){before.focus=S.focus;undo.push(before);if(undo.length>50)undo.shift()}
+  if(!demo)try{localStorage.setItem('drzewo-zmiana',Date.now())}catch{}
   failed='';rebuild();flush();if(msg)toast(msg);
 }
 async function flush(){
   if(demo||flushing||!db){status();return}flushing=true;status();
-  while(out.size){const[k,d]=out.entries().next().value;let ok=false;
+  if(db.batch)while(out.size){const l=[...out];try{await db.batch(l)}catch(e){failed=e?.code=='quota_exceeded'?'Brak miejsca w telefonie, zmiana nie została zapisana.':'Zmiany nie są jeszcze zapisane.';break}
+    failed='';for(const[k,d]of l){d?remote.set(k,d):remote.delete(k);if(out.get(k)===d)out.delete(k)}}
+  else while(out.size){const[k,d]=out.entries().next().value;let ok=false;
     for(let n=0;n<2&&!ok;n++)try{await(d?db.doc(k).set(d):db.doc(k).delete());ok=true}
       catch(e){failed=e?.code==='invalid_argument'?'Nie masz prawa zmieniać tego drzewa.':e?.code==='quota_exceeded'?'Brak miejsca, zmiana nie została zapisana.':'Zmiany nie są jeszcze zapisane.';if(n==0)await new Promise(r=>setTimeout(r,700+Math.random()*600))}
     if(!ok)break;failed='';d?remote.set(k,d):remote.delete(k);if(out.get(k)===d)out.delete(k)}
@@ -158,7 +165,8 @@ function status(){
 }
 let work='',note='';
 const last=()=>{try{return+localStorage.getItem('drzewo-kopia')||0}catch{return 0}};
-const due=()=>Object.keys(P).length>=5&&Date.now()-last()>14*864e5;
+const changed=()=>{try{return+localStorage.getItem('drzewo-zmiana')||0}catch{return 0}};
+const due=()=>{const t=last();return Object.keys(P).length>=5&&(!t||changed()>t&&Date.now()-t>14*864e5)};
 let tt;function toast(m){$('toast').firstElementChild.textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
 function doUndo(){const o=undo.pop();if(!o)return;S.focus=o.focus;commit(o,'',true);$('toast').hidden=true;S.panel=S.panel?.t=='form'?null:S.panel;if(S.panel?.t=='person'&&!S.sel)S.panel=null;render()}
 
@@ -168,12 +176,12 @@ const year=s=>(str(s).match(/\d{4}/)||[''])[0];
 const key=s=>{s=str(s);let m;if(m=s.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/))return+m[3]*1e4+ +m[2]*100+ +m[1];if(m=s.match(/(\d{4})-(\d\d)-(\d\d)/))return+(m[1]+m[2]+m[3]);return year(s)?+year(s)*1e4:1e9};
 const byAge=(a,b)=>key(P[a].birth)-key(P[b].birth)||(P[a].created||0)-(P[b].created||0);
 const life=p=>{const b=year(p.birth),d=year(p.death);return p.dead?(b||d?`${b||'?'} – ${d||'?'}`:'nie żyje'):b?'ur. '+b:''};
-const kids=id=>Object.values(P).filter(p=>p.parents.includes(id)).map(p=>p.id).sort(byAge);
-const union=(a,b)=>Object.values(U).find(u=>u.a==a&&u.b==b||u.a==b&&u.b==a);
-function partners(id){const s=[];for(const u of Object.values(U)){const o=u.a==id?u.b:u.b==id?u.a:null;if(o&&P[o]&&o!=id&&!s.includes(o))s.push(o)}
+const kids=id=>KD[id]||[];
+const union=(a,b)=>(UN[a]||[]).find(u=>u.a==a&&u.b==b||u.a==b&&u.b==a);
+function partners(id){const s=[];for(const u of UN[id]||[]){const o=u.a==id?u.b:u.b==id?u.a:null;if(o&&P[o]&&o!=id&&!s.includes(o))s.push(o)}
   s.sort((a,b)=>key(union(id,a).date)-key(union(id,b).date)||(union(id,a).created||0)-(union(id,b).created||0));
   for(const k of kids(id))for(const o of P[k].parents)if(o!=id&&!s.includes(o))s.push(o);return s}
-const sibs=id=>Object.values(P).filter(p=>p.id!=id&&p.parents.some(x=>P[id].parents.includes(x))).map(p=>p.id).sort(byAge);
+const sibs=id=>[...new Set(P[id].parents.flatMap(kids))].filter(x=>x!=id).sort(byAge);
 function reach(id,step){const s=new Set,q=[id];while(q.length)for(const n of step(q.pop()))if(!s.has(n)){s.add(n);q.push(n)}return s}
 const ancestors=id=>reach(id,i=>P[i].parents),descendants=id=>reach(id,kids);
 const g=(id,m,k,n)=>P[id].sex=='M'?m:P[id].sex=='K'?k:n;
@@ -273,10 +281,14 @@ $('file').onchange=e=>{const f=[...e.target.files];e.target.value='';if(S.sel)ad
 document.addEventListener('error',e=>{if(e.target.tagName=='IMG'){const c=e.target.closest('.card');if(c){c.classList.remove('p');e.target.remove()}else e.target.alt='Nie można wczytać zdjęcia'}},true);
 
 // ---------- panel
+function leave(){const f=S.panel;if(f?.t!='form')return close();
+  if(f.dirty){f.dirty=false;$('ferr').textContent='Masz niezapisane zmiany. Zamknij jeszcze raz, żeby je odrzucić.';$('ferr').scrollIntoView({block:'center'});panelBack();return}
+  $('panel').querySelector('[data-do=cancel]').click()}
+const panelBack=()=>local?.back(()=>{if(ph)photo();else if(S.panel)leave()});
 const head=(t,sub='')=>`<div class="top"><div><h2>${esc(t)}</h2>${sub?`<p>${esc(sub)}</p>`:''}</div><button class="x" data-do="close" aria-label="Zamknij">×</button></div>`;
 const rowOf=(id,sub,off)=>`<div class="row"><button class="go" data-open="${esc(id)}">${esc(name(P[id]))}<small>${esc([sub,life(P[id])].filter(Boolean).join(', '))}</small></button>${off?`<button class="x" data-off="${off}" data-id="${esc(id)}" aria-label="Odłącz: ${esc(name(P[id]))}">×</button>`:''}</div>`;
 function panel(){
-  const e=$('panel'),t=S.panel?.t,top=e.scrollTop,same=e.dataset.k==t+S.sel;e.hidden=!t;if(t)local?.back(()=>{if(ph)photo();else if(S.panel)S.panel.t=='form'?e.querySelector('[data-do=cancel]').click():close()});e.classList.toggle('tall',t=='form'||t=='list');if(!t){e.innerHTML='';return}
+  const e=$('panel'),t=S.panel?.t,top=e.scrollTop,same=e.dataset.k==t+S.sel;e.hidden=!t;if(t)panelBack();e.classList.toggle('tall',t=='form'||t=='list');if(!t){e.innerHTML='';return}
   if(t=='list'&&$('q'))return listRows();
   e.innerHTML={person,form,list,export:exp}[t]();e.dataset.k=t+S.sel;e.scrollTop=same?top:0;if(t=='list')listRows();if(t=='form')sync()}
 function person(){const p=P[S.sel],i=p.id,ps=partners(i),ss=sibs(i),ks=kids(i);
@@ -364,7 +376,7 @@ async function backup(){
     parts.push('}}');const t=new Date,z=n=>String(n).padStart(2,'0');
     await dl.save({filename:`drzewo-kopia-${t.getFullYear()}-${z(t.getMonth()+1)}-${z(t.getDate())}.json`,data:new Blob(parts,{type:'application/json'})});
     try{localStorage.setItem('drzewo-kopia',Date.now())}catch{}
-    note=miss?`Kopia zapisana, ale bez ${miss} zdjęć, których nie udało się odczytać.`:'Kopia zapisana. Przenieś ją też w inne miejsce, na przykład na Dysk Google.'
+    note=miss?`Kopia zapisana, ale nie wszystkie zdjęcia udało się odczytać. Brakuje: ${miss}.`:'Kopia zapisana. Przenieś ją też w inne miejsce, na przykład na Dysk Google.'
   }catch(x){note=saveErr(x)}work='';if(S.panel?.t=='export')panel();status()}
 async function restore(file){
   if(work||demo||!file)return;let o;try{o=JSON.parse(await file.text())}catch{}
@@ -413,13 +425,13 @@ $('panel').addEventListener('click',async e=>{const b=e.target.closest('button')
   if(D.open){const id=D.open;if(!L.n.some(n=>n.id==id)){S.focus=id;render();fit(.6)}open(id)}
   else if(D.add)startForm(D.add,S.sel);else if(D.photo)photo(S.sel,+D.photo);else if(D.do=='photo')$('file').click();else if(D.off)unlink(D.off,D.id);
   else if(D.seg){S.panel.v[D.seg]=D.v;sync()}
-  else if(D.do=='close')close();else if(D.do=='edit')startForm('edit',S.sel);else if(D.do=='focus')setFocus(S.sel);else if(D.do=='del')remove();
+  else if(D.do=='close')leave();else if(D.do=='edit')startForm('edit',S.sel);else if(D.do=='focus')setFocus(S.sel);else if(D.do=='del')remove();
   else if(D.do=='cancel'){S.panel=P[S.sel]?{t:'person'}:null;$('panel').innerHTML='';render()}
   else if(D.do=='backup')backup();else if(D.do=='restore')$('back').click();
   else if(D.do=='copy')try{await navigator.clipboard.writeText(gedcom());$('expMsg').textContent='Skopiowane.'}catch{$('expMsg').textContent='Przeglądarka nie pozwoliła skopiować.'}
   else if(D.do=='save')try{await dl.save({filename:local?'drzewo.ged':'drzewo-gedcom.txt',data:gedcom()});$('expMsg').textContent='Plik gotowy.'}catch(x){$('expMsg').textContent=saveErr(x)}});
 $('panel').addEventListener('submit',e=>{e.preventDefault();submit()});
-$('panel').addEventListener('input',e=>{if(e.target.id=='q')return listRows();const f=S.panel;if(f?.t!='form'||!e.target.name)return;const k=e.target.name;f.v[k]=e.target.type=='checkbox'?e.target.checked:e.target.value;if(k=='last')f.touched=true;if(k=='dead'||k=='other')sync();keep()});
+$('panel').addEventListener('input',e=>{if(e.target.id=='q')return listRows();const f=S.panel;if(f?.t!='form'||!e.target.name)return;const k=e.target.name;f.dirty=true;$('ferr').textContent='';f.v[k]=e.target.type=='checkbox'?e.target.checked:e.target.value;if(k=='last')f.touched=true;if(k=='dead'||k=='other')sync();keep()});
 const keep=()=>window.claude?.hot?.snapshot?.(()=>({S,view,demo:demo?[...demo]:null}));
 $('bList').onclick=()=>{S.sel=null;S.panel={t:'list'};$('panel').innerHTML='';render();if(innerWidth>719)$('q').focus()};
 $('bExp').onclick=()=>{S.sel=null;S.panel={t:'export'};$('panel').innerHTML='';render()};
@@ -427,7 +439,7 @@ $('bUndo').onclick=doUndo;$('toast').lastElementChild.onclick=doUndo;
 $('start').onclick=()=>startForm('first',null);$('demo').onclick=example;
 $('zIn').onclick=()=>zoom(1.3);$('zOut').onclick=()=>zoom(1/1.3);$('zFit').onclick=()=>fit();
 addEventListener('keydown',e=>{if(ph){if(e.key=='Escape')photo();if(e.key=='ArrowLeft')photo(ph.id,ph.n-1);if(e.key=='ArrowRight')photo(ph.id,ph.n+1);return}
-  if(e.key=='Escape'&&S.panel){S.panel.t=='form'?$('panel').querySelector('[data-do=cancel]').click():close()}
+  if(e.key=='Escape'&&S.panel){leave()}
   if((e.ctrlKey||e.metaKey)&&e.key=='z'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();doUndo()}});
 const st=$('stage'),pts=new Map;let moved=false;
 st.addEventListener('pointerdown',e=>{if(e.target.closest('#zoom'))return;if(!pts.size)moved=false;pts.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});if(pts.size>1)moved=true});
@@ -452,15 +464,14 @@ async function connect(){
   use('assets').then(x=>{assets=x||null;if(S.panel?.t=='person')panel()});
   db=await use('db')||null;
   if(!db){clearTimeout(timer);lost(local?'Przeglądarka nie pozwala zapisywać danych. Wyłącz tryb incognito i otwórz stronę ponownie.':'Zapisane drzewo jest tu niedostępne. Otwórz tę stronę po zalogowaniu do Claude.');return}
-  const got={};
+  const got={};let later;const draw=()=>{if(demo)return;rebuild();if(S.panel?.t=='person'&&!S.sel)S.panel=null;render()};
   const sub=c=>db.collection(c).onSnapshot(s=>{
     if(s.metadata.fromCache&&(s.empty||!loaded))return; // pustej ani starej kopii nie bierzemy za prawdę
     for(const k of[...remote.keys()])if(k.startsWith(c+'/'))remote.delete(k);
     for(const x of s.docs)remote.set(c+'/'+x.id,x.data());
     got[c]=1;if(!got.people||!got.unions)return;
     if(!s.metadata.fromCache){clearTimeout(timer);stale=false}
-    const first=!loaded;loaded=true;if(demo)return;rebuild();
-    if(S.panel?.t=='person'&&!S.sel)S.panel=null;render();if(first&&!restored)fit(.6)},
+    const first=!loaded;loaded=true;if(demo)return;if(first){draw();if(!restored)fit(.6)}else{clearTimeout(later);later=setTimeout(draw,60)}},
     ()=>{clearTimeout(timer);lost('Nie udało się wczytać drzewa. Otwórz stronę ponownie.')});
   sub('people');sub('unions')}
 const h=window.claude?.hot;h?.ready?h.ready(begin):begin(h?.data);

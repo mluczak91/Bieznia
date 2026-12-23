@@ -2,7 +2,7 @@
 
 Apka na telefon (Chrome, Android), która łączy się z bieżnią przez Bluetooth (standard FTMS) i pokazuje prawdziwy dystans, tempo, prędkość, nachylenie i kalorie.
 
-Adres: https://mluczak91.github.io/bieznia/
+Adres: https://mluczak91.github.io/Bieznia/
 
 Dane biegów zostają w telefonie (pamięć Chrome + automatyczna kopia JSON w Pobranych). Nic nie jest wysyłane do tego repozytorium.
 
@@ -10,7 +10,7 @@ Dane biegów zostają w telefonie (pamięć Chrome + automatyczna kopia JSON w P
 
 Osobna apka w folderze `rwa/`: neuromobilizacja, rozciąganie w klęku, ptak‑pies – licznik powtórzeń, minutnik, przerwy i historia bólu 0–10.
 
-Adres: https://mluczak91.github.io/bieznia/rwa/
+Adres: https://mluczak91.github.io/Bieznia/rwa/
 
 ## Drzewo genealogiczne
 

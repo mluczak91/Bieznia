@@ -20,6 +20,8 @@ const changed=k=>{ch?.postMessage(1);fire(k.split('/')[0])};
 const db={doc:k=>({
     async set(d){d=JSON.parse(JSON.stringify(d));await write('docs',s=>s.put(d,k));docs.set(k,d);changed(k)},
     async delete(){await write('docs',s=>s.delete(k));docs.delete(k);changed(k)}}),
+  async batch(l){l=l.map(([k,d])=>[k,d&&JSON.parse(JSON.stringify(d))]);await write('docs',s=>l.forEach(([k,d])=>d?s.put(d,k):s.delete(k)));
+    for(const[k,d]of l)d?docs.set(k,d):docs.delete(k);ch?.postMessage(1);fire()},
   collection:c=>({onSnapshot(f){subs.push({c,f});f(snap(c));return()=>{}}})};
 const assets={
   async upload(b,o={}){const id=o.id||crypto.randomUUID();await write('photos',s=>s.put(b,id)).catch(e=>{throw{code:e.code=='quota_exceeded'?'quota_or_state':'upstream_error'}});setUrl(id,b);return{id}},
