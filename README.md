@@ -16,6 +16,6 @@ Adres: https://mluczak91.github.io/bieznia/rwa/
 
 Osobna apka w folderze `drzewo/`: osoby, rodzice, partnerzy, dzieci, zdjęcia, kopia zapasowa i eksport GEDCOM. Działa bez internetu.
 
-Adres: https://mluczak91.github.io/bieznia/drzewo/
+Adres: https://mluczak91.github.io/Bieznia/drzewo/
 
 Osoby i zdjęcia zostają w telefonie (pamięć Chrome), a kopię zapisujesz przyciskiem „Kopia”. Repozytorium jest publiczne, więc nie wrzucaj tu plików `drzewo-kopia-*.json` ani `.ged`.
