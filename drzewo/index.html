@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8">
 <title>Drzewo genealogiczne</title>
-<meta name="claude:search" content="Aplikacja do prowadzenia drzewa genealogicznego (family tree maker, rodowód, przodkowie). Dodajesz osoby, rodziców, partnerów, dzieci i rodzeństwo, wpisujesz daty, miejsca i notatki, dołączasz zdjęcia, a drzewo rysuje się samo. Białe karty-liście na zielonym tle, przesuwanie i przybliżanie palcem, lista osób z wyszukiwaniem, cofanie zmian, kopia zapasowa i eksport GEDCOM.">
+<meta name="claude:search" content="Aplikacja do prowadzenia drzewa genealogicznego (family tree maker, rodowód, przodkowie). Dodajesz osoby, rodziców, partnerów, dzieci i rodzeństwo, wpisujesz daty, miejsca i notatki, dołączasz zdjęcia, a drzewo rysuje się samo; pokazuje bliskich wybranej osoby albo wszystkich naraz. Białe karty-liście na zielonym tle, przesuwanie i przybliżanie palcem, lista osób z wyszukiwaniem, cofanie zmian, kopia zapasowa i eksport GEDCOM.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d6b4a">
@@ -22,6 +22,7 @@ h1,h2{font-family:Alegreya,Georgia,serif;font-weight:700;margin:0;line-height:1.
 header{display:flex;align-items:center;gap:6px;padding:8px 12px 8px 16px;color:#fff;flex:none}
 header h1{font-size:23px;margin-right:auto}
 header button{background:#ffffff24;color:#fff;font-weight:500;padding-inline:12px}
+header button svg{display:block}
 header button:disabled{opacity:.45;cursor:default}
 #bar{background:var(--sun);color:var(--sunink);padding:6px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex:none}
 #bar button{background:#2b2300;color:#fff;flex:none}
@@ -52,7 +53,12 @@ main{flex:1;position:relative;min-height:0;display:flex}
 .card.s{box-shadow:0 0 0 4px var(--sun)}.card.f.s{box-shadow:0 0 0 4px #fff}
 .more{position:absolute;min-height:30px;height:30px;padding:0 9px;border-radius:15px;background:var(--ink);color:var(--card);font-size:14px;font-weight:700}
 .more::after{content:"";position:absolute;inset:-7px}
-#zoom{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
+#zoom{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px 6px;pointer-events:none}
+#zoom button{pointer-events:auto}
+.seg2{display:flex;margin-left:auto;background:var(--panel);border-radius:12px;padding:0}
+#zoom .seg2 button{padding-inline:11px;border-radius:12px}
+#zoom .seg2 [aria-pressed=true]{background:var(--sun);color:var(--sunink)}
+.far .card b{font-size:32px;line-height:1.1}.far .card span{font-size:25px;line-height:1.1}.far .card small{display:none}
 #zoom button{background:var(--panel);min-width:44px;font-weight:700}
 #panel{width:380px;flex:none;background:var(--panel);overflow-y:auto;padding:18px 20px 28px;overscroll-behavior:contain}
 #panel h2{font-size:28px;overflow-wrap:anywhere}
@@ -91,11 +97,11 @@ input::placeholder{color:var(--soft);opacity:.85}
 @media(max-width:719px){#panel{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:60%;border-radius:20px 20px 0 0;z-index:3;padding-top:14px}#panel.tall{max-height:94%}header h1{font-size:19px}header button{padding-inline:10px;font-size:16px}header{gap:5px;padding-inline:12px}}
 @media(max-width:380px){header h1{font-size:16px}}
 </style></head><body>
-<header><h1>Drzewo genealogiczne</h1><button id="bList">Osoby</button><button id="bUndo" disabled>Cofnij</button><button id="bExp" >Kopia</button></header>
+<header><h1>Drzewo genealogiczne</h1><button id="bList">Osoby</button><button id="bUndo" disabled aria-label="Cofnij ostatnią zmianę" title="Cofnij ostatnią zmianę"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11H9"/></svg></button><button id="bExp" >Kopia</button></header>
 <div id="bar" role="status" hidden><span></span><button hidden></button></div>
 <main>
 <div id="stage"><div id="world"></div>
-<div id="zoom"><button id="zOut" aria-label="Oddal">−</button><button id="zIn" aria-label="Przybliż">+</button><button id="zFit">Całość</button></div></div>
+<div id="zoom"><button id="zOut" aria-label="Oddal">−</button><button id="zIn" aria-label="Przybliż">+</button><button id="zFit">Dopasuj</button><span class="seg2" role="group" aria-label="Widok drzewa"><button id="vNear" aria-pressed="true">Bliscy</button><button id="vAll" aria-pressed="false">Wszyscy <b id="nAll"></b></button></span></div></div>
 <div id="empty"><p id="loading">Wczytuję drzewo…</p><div id="intro" hidden style="display:grid;justify-items:center">
 <div class="ghost"><i>babcia</i><i>dziadek</i><i>babcia</i><i>dziadek</i></div><div class="stem"></div><div class="trunk"></div>
 <div class="ghost"><i>mama</i><i>tata</i></div><div class="stem" style="width:26%"></div><div class="trunk"></div>
@@ -114,7 +120,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const local=window.DRZEWO_LOCAL;let W=156;const H=88,GX=22,GP=38,GY=74;
 let KD={},UN={};
 let remote=new Map(),out=new Map(),P={},U={},db=null,dl=null,assets=null,busy=null,demo=null,loaded=false,flushing=false,failed='',stale=false;
-let S={focus:null,sel:null,panel:null},undo=[],view={x:0,y:0,k:1},L=null;
+let S={focus:null,sel:null,panel:null,all:(()=>{try{return localStorage.getItem('drzewo-widok')=='all'}catch{return false}})()},undo=[],view={x:0,y:0,k:1},L=null;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const str=v=>typeof v=='string'?v:'';
 
@@ -139,7 +145,7 @@ const clean=p=>{const{id,...r}=p;return r};
 function commit(ops,msg,keep){
   const before=ops.map(([k])=>[k,raw(k)]).reverse();
   for(const[k,d]of ops)if(demo){d?demo.set(k,d):demo.delete(k)}else{out.delete(k);out.set(k,d)}
-  if(!keep){before.focus=S.focus;undo.push(before);if(undo.length>50)undo.shift()}
+  if(!keep){before.focus=S.focus;before.msg=msg||'';undo.push(before);if(undo.length>50)undo.shift()}
   if(!demo)try{localStorage.setItem('drzewo-zmiana',Date.now())}catch{}
   failed='';rebuild();flush();if(msg)toast(msg);
 }
@@ -155,7 +161,7 @@ async function flush(){
 }
 function status(){
   const b=$('bar'),t=b.firstElementChild,a=b.lastElementChild;let m='',l='',f=null;
-  if(demo){m='Przykład ze zmyśloną rodziną. Nic się tu nie zapisuje.';l='Załóż swoje';f=()=>{demo=null;undo=[];S={focus:null,sel:null,panel:null};rebuild();render();fit()}}
+  if(demo){m='Przykład ze zmyśloną rodziną. Nic się tu nie zapisuje.';l='Załóż swoje';f=()=>{demo=null;undo=[];S={all:S.all,focus:null,sel:null,panel:null};rebuild();render();fit()}}
   else if(failed){m=failed;l='Ponów';f=()=>{failed='';flush()}}
   else if(work){m=work}
   else if(note){m=note;l='OK';f=()=>{note='';status()}}
@@ -167,8 +173,9 @@ let work='',note='';
 const last=()=>{try{return+localStorage.getItem('drzewo-kopia')||0}catch{return 0}};
 const changed=()=>{try{return+localStorage.getItem('drzewo-zmiana')||0}catch{return 0}};
 const due=()=>{const t=last();return Object.keys(P).length>=5&&(!t||changed()>t&&Date.now()-t>14*864e5)};
-let tt;function toast(m){$('toast').firstElementChild.textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
-function doUndo(){const o=undo.pop();if(!o)return;S.focus=o.focus;commit(o,'',true);$('toast').hidden=true;S.panel=S.panel?.t=='form'?null:S.panel;if(S.panel?.t=='person'&&!S.sel)S.panel=null;render()}
+let tt;function toast(m,l='Cofnij',f=doUndo){$('toast').firstElementChild.textContent=m;$('toast').lastElementChild.textContent=l;$('toast').lastElementChild.onclick=f;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
+function doUndo(){const o=undo.pop();if(!o)return;const redo=o.map(([k])=>[k,raw(k)]).reverse(),at=S.focus;S.focus=o.focus;commit(o,'',true);
+  toast(o.msg?`Cofnięto: ${o.msg[0].toLowerCase()+o.msg.slice(1)}`:'Cofnięto ostatnią zmianę','Przywróć',()=>{commit(redo,o.msg||'Przywrócono zmianę');S.focus=P[at]?at:S.focus;render()});S.panel=S.panel?.t=='form'?null:S.panel;if(S.panel?.t=='person'&&!S.sel)S.panel=null;render()}
 
 // ---------- pokrewieństwo
 const name=p=>[p.first,p.last].map(str).filter(Boolean).join(' ')||'Bez nazwiska';
@@ -223,6 +230,95 @@ function layout(f){
   const shown=new Set(r.n.map(n=>n.id));
   for(const n of r.n)n.more=new Set([...P[n.id].parents,...partners(n.id),...kids(n.id)].filter(i=>!shown.has(i))).size;
   const X=r.n.map(n=>n.x),Y=r.n.map(n=>n.y);r.box=[Math.min(...X),Math.min(...Y),Math.max(...X)+W,Math.max(...Y)+H];return r}
+// ---------- całe drzewo: każda osoba raz, pokolenia w rzędach
+let allKey=null,allL=null;
+function whole(){
+  if(allKey===P&&allL)return allL;
+  const ids=Object.keys(P),seen=new Set,parts=[];
+  for(const s of ids.sort((a,b)=>(P[a].created||0)-(P[b].created||0)))if(!seen.has(s)){const q=[s],c=[];seen.add(s);
+    while(q.length){const i=q.pop();c.push(i);for(const n of[...P[i].parents,...partners(i),...kids(i)])if(!seen.has(n)){seen.add(n);q.push(n)}}parts.push(c)}
+  parts.sort((a,b)=>b.length-a.length);
+  const r={n:[],e:[]};let x=0;for(const c of parts){const b=part(c);put(r,b,x-b.x0,0);x+=b.x1-b.x0+90}
+  for(const n of r.n)n.more=0;
+  const X=r.n.map(n=>n.x),Y=r.n.map(n=>n.y);r.box=[Math.min(...X),Math.min(...Y),Math.max(...X)+W,Math.max(...Y)+H];
+  allKey=P;return allL=r}
+function part(ids){
+  // pokolenia: dziecko niżej niż rodzice, partnerzy obok siebie
+  const G={},pairs=[];ids.forEach(i=>G[i]=0);
+  for(const i of ids)for(const o of partners(i))if(i<o&&!ancestors(i).has(o)&&!ancestors(o).has(i))pairs.push([i,o]);
+  const lim=ids.length+5;let on=true;
+  for(let t=0;on&&t<lim*2;t++){on=false;for(const i of ids)for(const p of P[i].parents)if(G[i]<=G[p]){G[i]=G[p]+1;on=true}
+    if(t<lim)for(const[a,b]of pairs)if(G[a]!=G[b]){G[a]=G[b]=Math.max(G[a],G[b]);on=true}}
+  const par={},root=i=>{while(par[i]!=i)i=par[i]=par[par[i]];return i};ids.forEach(i=>par[i]=i);
+  for(const[a,b]of pairs)if(G[a]==G[b])par[root(a)]=root(b);
+  const grp={};ids.forEach(i=>(grp[root(i)]??=[]).push(i));
+  on=true;for(let t=0;on&&t<lim;t++){on=false;for(const g of Object.values(grp)){let m=Infinity;for(const i of g)for(const k of kids(i))m=Math.min(m,G[k]);
+    if(m<Infinity&&m-1>G[g[0]]){g.forEach(i=>G[i]=m-1);on=true}}}
+  const g0=Math.min(...ids.map(i=>G[i]));
+  // grupa partnerów to jeden klocek
+  const linked=new Set(pairs.flatMap(([a,b])=>[a+'|'+b,b+'|'+a])),units=Object.values(grp).map(g=>{
+    const nb=i=>partners(i).filter(o=>linked.has(i+'|'+o)&&g.includes(o));let m=[],left=new Set(g);
+    const st=[...g].sort((a,b)=>nb(a).length-nb(b).length)[0];
+    const walk=i=>{left.delete(i);m.push(i);for(const o of nb(i).sort((a,b)=>nb(a).length-nb(b).length))if(left.has(o))walk(o)};
+    walk(st);while(left.size)walk([...left][0]);
+    return{m,g:G[g[0]]-g0,w:g.length*W+(g.length-1)*GP,x:0}});
+  const U1={},off={};const place=u=>u.m.forEach((i,n)=>{U1[i]=u;off[i]=n*(W+GP)});units.forEach(place);
+  const rows=[];units.forEach(u=>(rows[u.g]??=[]).push(u));for(let i=0;i<rows.length;i++)rows[i]??=[];
+  const cx=i=>U1[i].x+off[i]+W/2;
+  const fam=new Map;for(const i of ids)if(P[i].parents.length){const k=[...P[i].parents].sort().join('|');if(!fam.has(k))fam.set(k,{p:P[i].parents,c:[]});fam.get(k).c.push(i)}
+  const F=[...fam.values()];
+  const src=f=>{const[a,b]=f.p;if(!b)return cx(a);if(U1[a]!=U1[b])return(cx(a)+cx(b))/2;const o=Math.max(off[a],off[b]);return U1[a].x+o-GP/2};
+  const famOf={};F.forEach(f=>f.c.forEach(c=>famOf[c]=f));const famBy=new Map(units.map(u=>[u,[]]));F.forEach(f=>famBy.get(U1[f.p[0]]).push(f));
+  // kolejność startowa: przejście po rodzinie
+  let order=0;const vis=new Set,go=u=>{if(vis.has(u))return;vis.add(u);for(const i of u.m)for(const p of P[i].parents)go(U1[p]);u.o=order++;for(const i of u.m)for(const k of kids(i))go(U1[k])};
+  units.forEach(go);
+  const sep=(a,b)=>a.w+GX+(famOf[a.m.at(-1)]&&famOf[a.m.at(-1)]==famOf[b.m[0]]?0:18);
+  // ułożenie rzędu jak najbliżej życzeń, bez nakładania
+  const pack=row=>{let d=0;const bl=[];row.forEach((u,n)=>{if(n)d+=sep(row[n-1],u);u.d=d;let b={s:(u.t-d)*u.k,k:u.k,u:[u]};
+      while(bl.length&&bl.at(-1).s/bl.at(-1).k>b.s/b.k){const a=bl.pop();b={s:a.s+b.s,k:a.k+b.k,u:a.u.concat(b.u)}}bl.push(b)});
+    for(const b of bl)for(const u of b.u)u.x=b.s/b.k+u.d};
+  const wish=(u,dir)=>{let s=0,k=0;
+    if(dir<=0)for(const i of u.m){const f=famOf[i];if(f){s+=src(f)-off[i]-W/2;k++}}
+    if(dir>=0)for(const f of famBy.get(u)){const m=f.c.map(cx),c=(Math.min(...m)+Math.max(...m))/2;s+=(u.x+c-src(f))*1.5;k+=1.5}
+    u.t=k?s/k:u.x;u.k=k||.05};
+  const flip=u=>{if(u.m.length<2)return;const w=i=>famOf[i]?src(famOf[i]):null,a=w(u.m[0]),b=w(u.m.at(-1));
+    const mid=u.x+u.w/2;if(a!=null&&b!=null?a>b+1:a!=null?a>mid+W:b!=null&&b<mid-W){u.m.reverse();place(u)}};
+  const cross=()=>{let n=0;for(let g=0;g<rows.length;g++){const e=[];for(const f of F)if(U1[f.p[0]].g==g){const s=src(f);for(const c of f.c)e.push([s,cx(c)])}
+      e.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);for(let i=0;i<e.length;i++)for(let j=i+1;j<e.length;j++)if(e[i][0]<e[j][0]-1&&e[i][1]>e[j][1]+1)n++}return n};
+  const len=()=>F.reduce((s,f)=>{const a=src(f);return s+f.c.reduce((t,c)=>t+Math.abs(cx(c)-a),0)},0);
+  const all=rows.flat(),snap=()=>({rows:rows.map(r=>[...r]),m:all.map(u=>[u,[...u.m],u.x])}),back=s=>{s.rows.forEach((r,i)=>rows[i]=[...r]);s.m.forEach(([u,m,x])=>{u.m=[...m];u.x=x;place(u)})};
+  for(const r of rows){r.sort((a,b)=>a.o-b.o);let x=0;for(const u of r){u.x=x;x+=u.w+GX}}
+  const settle=n=>{for(let t=0;t<n;t++){for(let g=1;g<rows.length;g++){rows[g].forEach(u=>wish(u,-1));pack(rows[g])}for(let g=rows.length-2;g>=0;g--){rows[g].forEach(u=>wish(u,1));pack(rows[g])}
+      for(const r of rows){r.forEach(u=>wish(u,0));pack(r)}}};
+  settle(6);let best=snap(),bc=cross(),bl=len();const big=ids.length>250,rounds=big?10:28;
+  const keep=()=>{const c=cross(),l=len();if(c<bc||c==bc&&l<bl-1){bc=c;bl=l;best=snap();return true}return false};
+  for(let t=0;t<rounds;t++){const dn=t%2==0;for(let i=0;i<rows.length;i++){const r=rows[dn?i:rows.length-1-i];r.forEach(u=>{flip(u);wish(u,t%4==3?0:dn?-1:1)});r.sort((a,b)=>a.t+a.w/2-b.t-b.w/2);pack(r)}settle(2);keep()}
+  back(best);
+  // przestawianie klocków w rzędzie, reszta rzędów dopasowuje się do zmiany
+  const follow=g=>{for(let i=g+1;i<rows.length;i++){rows[i].forEach(u=>{flip(u);wish(u,-1)});rows[i].sort((a,b)=>a.t+a.w/2-b.t-b.w/2);pack(rows[i])}
+    for(let i=g-1;i>=0;i--){rows[i].forEach(u=>{flip(u);wish(u,1)});rows[i].sort((a,b)=>a.t+a.w/2-b.t-b.w/2);pack(rows[i])}};
+  let budget=big?0:Math.min(6000,Math.round(6e6/ids.length**2));
+  for(let again=true;again&&budget>0;){again=false;for(let g=0;g<rows.length;g++)for(let i=0;i<rows[g].length;i++)for(let j=-1;j<rows[g].length;j++)for(const f of[0,1]){
+      if(j==i||budget--<=0||j<0&&rows[g][i].m.length<2)continue;const r=rows[g],[u]=r.splice(i,1);
+      if(j<0){u.m.reverse();place(u);r.splice(i,0,u)}else r.splice(j,0,u);
+      let x=0;r.forEach(q=>{q.x=q.t=x;q.k=1;x+=q.w+GX});settle(1);if(f)follow(g);settle(1);if(keep()){again=true;break}back(best)}}
+  back(best);settle(big?12:40);
+  // linie: każda rodzina ma swój poziom między pokoleniami
+  const out={n:[],e:[]},ys=[];let y=0;const by=new Map;
+  rows.forEach((r,g)=>{ys[g]=y;const l=[];for(const f of F)if(Math.max(...f.p.map(p=>U1[p].g))==g){const s=src(f),m=f.c.map(cx);l.push({f,a:Math.min(s,...m)-12,b:Math.max(s,...m)+12})}
+    l.sort((a,b)=>a.a-b.a);const end=[];for(const q of l){let k=end.findIndex(e=>e<q.a);if(k<0)k=end.length;end[k]=q.b;q.k=k}
+    const n=Math.max(1,end.length),gap=Math.max(GY,30+n*16);for(const q of l)by.set(q.f,y+H+(n==1?gap/2:20+(gap-40)*q.k/(n-1)));y+=H+gap});
+  for(const u of units)u.m.forEach(i=>out.n.push({id:i,x:u.x+off[i],y:ys[u.g],rel:''}));
+  const done=new Set;for(const i of ids)for(const o of partners(i)){const k=i<o?i+'|'+o:o+'|'+i;if(done.has(k))continue;done.add(k);
+    const[a,b]=cx(i)<cx(o)?[i,o]:[o,i],ya=ys[U1[a].g]+H/2,yb=ys[U1[b].g]+H/2,x1=cx(a)+W/2,x2=cx(b)-W/2;
+    if(ya==yb)out.e.push(mline(a,b,x1,x2,ya));else out.e.push({x1:cx(a),y1:ya,x2:cx(b),y2:yb,by:(ya+yb)/2,d:1})}
+  for(const f of F){const[a,b]=f.p,s=src(f),y1=b&&U1[a]==U1[b]?ys[U1[a].g]+H/2:Math.max(...f.p.map(p=>ys[U1[p].g]))+(b?H/2:H);
+    for(const c of f.c)out.e.push({x1:s,y1,x2:cx(c),y2:ys[U1[c].g],by:by.get(f)})}
+  out.x0=Math.min(...units.map(u=>u.x));out.x1=Math.max(...units.map(u=>u.x+u.w));return out}
+function view1(){if(!S.all)return layout(S.focus);
+  const rel={};for(const n of layout(S.focus).n)rel[n.id]??=n.rel;const w=whole();
+  return{...w,n:w.n.map(n=>({...n,rel:rel[n.id]||'',f:n.id==S.focus?1:0}))}}
+
 function curve(e){const{x1,y1,x2,y2,by}=e,dx=x2-x1;if(y1==y2)return`M${x1} ${y1}H${x2}`;if(Math.abs(dx)<2)return`M${x1} ${y1}V${y2}`;
   const q=Math.min(16,Math.abs(dx)/2,Math.abs(y2-by)),s=Math.sign(dx)*q;return`M${x1} ${y1}V${by-q}Q${x1} ${by} ${x1+s} ${by}H${x2-s}Q${x2} ${by} ${x2} ${by+q}V${y2}`}
 
@@ -231,21 +327,22 @@ function render(){
   const n=Object.keys(P).length,intro=loaded&&!n&&S.panel?.t!='form';
   $('empty').hidden=n>0||(loaded&&!intro);$('loading').hidden=loaded;$('intro').hidden=!intro;if(intro)$('intro').style.display='grid';else $('intro').style.display='none';
   $('bList').hidden=$('bExp').hidden=$('zoom').hidden=!n;$('bUndo').hidden=!n&&!undo.length;
-  if(n){L=layout(S.focus);
+  if(n){L=view1();$('nAll').textContent=n;$('vNear').setAttribute('aria-pressed',String(!S.all));$('vAll').setAttribute('aria-pressed',String(!!S.all));
     $('world').innerHTML=`<svg aria-hidden="true">${L.e.map(e=>`<path class="${e.d?'d':''}" d="${curve(e)}"/>`).join('')}</svg>`+L.n.map(c=>{const p=P[c.id];
       return`<button class="card${p.photos[0]?' p':''}${c.f?' f':''}${c.id==S.sel?' s':''}" data-id="${esc(c.id)}" style="left:${c.x}px;top:${c.y}px;width:${W}px">${p.photos[0]?`<img src="${src(p.photos[0])}" alt="" draggable="false">`:''}<b>${esc(p.first||p.last||'?')}</b><span>${esc(p.first?p.last:'')}</span><small>${esc([c.rel,life(p)].filter(Boolean).join(', '))}</small></button>`+
       (c.more?`<button class="more" data-focus="${esc(c.id)}" style="left:${c.x+W-34}px;top:${c.y-13}px" aria-label="Pokaż bliskich, których tu nie widać: ${c.more}">+${c.more}</button>`:'')}).join('');
     try{if(!demo)localStorage.setItem('drzewo-focus',S.focus)}catch{}
   }else{L=null;$('world').innerHTML=''}
   if(S.panel?.t!='form'||!$('panel').querySelector('form'))panel();status()}
-function apply(){$('world').style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`}
+function apply(){$('world').style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;$('world').classList.toggle('far',view.k<.42)}
 function area(){const s=$('stage').getBoundingClientRect(),p=$('panel');let h=s.height;if(!p.hidden&&innerWidth<720)h=Math.max(150,h-p.offsetHeight);return{w:s.width,h}}
 function centre(id,k){const n=L?.n.find(n=>n.id==id);if(!n)return;const a=area();if(k)view.k=k;view.x=a.w/2-(n.x+W/2)*view.k;view.y=a.h/2-(n.y+H/2)*view.k;apply()}
-function fit(min=.12){if(!L)return;const a=area(),[x,y,X,Y]=L.box,k=Math.min(1.1,(a.w-32)/(X-x),(a.h-56)/(Y-y));if(k<min)return centre(S.focus,min);
+function fit(min=.12){if(!L)return;const a=area(),[x,y,X,Y]=L.box,k=Math.min(1.1,(a.w-32)/(X-x),(a.h-(S.all?130:56))/(Y-y));if(S.all)min=0;if(k<min)return centre(S.focus,min);
   view={k,x:a.w/2-(x+X)/2*k,y:a.h/2-(y+Y)/2*k};apply()}
 function reveal(id){const n=L?.n.find(n=>n.id==id);if(!n)return;const a=area(),x=n.x*view.k+view.x,y=n.y*view.k+view.y;if(x<8||y<20||x+W*view.k>a.w-8||y+H*view.k>a.h-8)centre(id)}
 function setFocus(id){S.focus=id;render();fit(.6)}
-function zoom(f,cx,cy){const a=area();cx??=a.w/2;cy??=a.h/2;const k=Math.min(2,Math.max(.12,view.k*f));view.x=cx-(cx-view.x)*k/view.k;view.y=cy-(cy-view.y)*k/view.k;view.k=k;apply()}
+const zmin=()=>S.all&&L?Math.min(.12,area().w/(L.box[2]-L.box[0])*.8):.12;
+function zoom(f,cx,cy){const a=area();cx??=a.w/2;cy??=a.h/2;const k=Math.min(2,Math.max(zmin(),view.k*f));view.x=cx-(cx-view.x)*k/view.k;view.y=cy-(cy-view.y)*k/view.k;view.k=k;apply()}
 function open(id){S.sel=id;S.panel={t:'person'};render();reveal(id)}
 function close(){const id=S.sel;S.panel=null;S.sel=null;render();if(id)[...document.querySelectorAll('.card')].find(c=>c.dataset.id==id)?.focus({preventScroll:true})}
 
@@ -290,12 +387,12 @@ const rowOf=(id,sub,off)=>`<div class="row"><button class="go" data-open="${esc(
 function panel(){
   const e=$('panel'),t=S.panel?.t,top=e.scrollTop,same=e.dataset.k==t+S.sel;e.hidden=!t;if(t)panelBack();e.classList.toggle('tall',t=='form'||t=='list');if(!t){e.innerHTML='';return}
   if(t=='list'&&$('q'))return listRows();
-  e.innerHTML={person,form,list,export:exp}[t]();e.dataset.k=t+S.sel;e.scrollTop=same?top:0;if(t=='list')listRows();if(t=='form')sync()}
+  e.innerHTML={person,form,list,export:exp}[t]();e.dataset.k=t+S.sel;e.scrollTop=same?top:0;if(t=='list')listRows();if(t=='form')sync();if(t=='export')versions()}
 function person(){const p=P[S.sel],i=p.id,ps=partners(i),ss=sibs(i),ks=kids(i);
   const ev=(l,d,w)=>d||w?`<p>${l} ${esc([d,w].map(str).filter(Boolean).join(', '))}</p>`:'';
   const sec=(h,l,f)=>l.length?`<h3>${h}</h3>${l.map(f).join('')}`:'';
   return head(name(p),p.maiden?`z domu ${p.maiden}`:'')+(p.photos.length?`<div class="pics">${p.photos.map((x,n)=>`<button data-photo="${n}" aria-label="Powiększ zdjęcie ${n+1}"><img src="${src(x)}" alt=""></button>`).join('')}</div>`:'')+ev('Ur.',p.birth,p.birthPlace)+(p.dead?ev('Zm.',p.death,p.deathPlace)||'<p>Nie żyje</p>':'')+(p.note?`<p>${esc(p.note)}</p>`:'')+
-  `<div class="btns"><button class="main" data-do="edit">Edytuj</button>${assets&&!demo?`<button class="btn" data-do="photo"${busy&&!busy.err?' disabled':''}>Dodaj zdjęcie</button>`:''}${i==S.focus?'':'<button class="btn" data-do="focus">Ustaw w środku drzewa</button>'}</div>${busy?.id==i?`<p role="status" class="${busy.err?'err':''}">${esc(busy.m)}</p>`:''}
+  `<div class="btns"><button class="main" data-do="edit">Edytuj</button>${assets&&!demo?`<button class="btn" data-do="photo"${busy&&!busy.err?' disabled':''}>Dodaj zdjęcie</button>`:''}${S.all?'<button class="btn" data-do="focus">Pokaż bliskich</button>':i==S.focus?'':'<button class="btn" data-do="focus">Ustaw w środku drzewa</button>'}</div>${busy?.id==i?`<p role="status" class="${busy.err?'err':''}">${esc(busy.m)}</p>`:''}
   <h3>Dodaj do rodziny</h3><div class="btns" style="margin-top:4px">${p.parents.length<2?'<button class="btn" data-add="parent">Rodzica</button>':''}<button class="btn" data-add="partner">Partnera</button><button class="btn" data-add="child">Dziecko</button>${p.parents.length?'<button class="btn" data-add="sibling">Rodzeństwo</button>':''}</div>${p.parents.length?'':'<p><small>Rodzeństwo dodasz, gdy wpiszesz choć jednego rodzica.</small></p>'}`+
   sec('Rodzice',p.parents,x=>rowOf(x,relUp(x,1),'parent'))+sec('Partnerzy',ps,x=>rowOf(x,[relPartner(i,x,0),str(union(i,x)?.date)&&'ślub '+union(i,x).date].filter(Boolean).join(', '),union(i,x)?'partner':''))+sec('Dzieci',ks,x=>rowOf(x,relDown(x,1),'child'))+sec('Rodzeństwo',ss,x=>rowOf(x,relSib(i,x)))+
   '<div class="btns"><button class="del" data-do="del">Usuń z drzewa</button></div>'}
@@ -304,7 +401,7 @@ const fold=s=>s.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u03
 function listRows(){const q=fold($('q').value).split(/\s+/).filter(Boolean),r=Object.values(P).filter(p=>{const t=fold([p.first,p.last,p.maiden,p.birth,p.birthPlace,p.death,p.deathPlace,p.note].join(' '));return q.every(w=>t.includes(w))}).sort((a,b)=>(str(a.last)+' '+str(a.first)).localeCompare(str(b.last)+' '+str(b.first),'pl'));
   $('rows').innerHTML=r.map(p=>rowOf(p.id,p.maiden?'z domu '+p.maiden:'')).join('')||'<p>Nikogo takiego nie ma w drzewie.</p>'}
 function exp(){const t=last();return head('Kopia i eksport')+`<h3>Kopia zapasowa</h3><p>Jeden plik ze wszystkimi osobami i zdjęciami. ${local?'Drzewo jest zapisane tylko w tym telefonie, więc kopia ratuje je po zmianie albo zgubieniu telefonu.':'Wczytasz go w wersji na telefon.'}</p>${t?`<p>Ostatnia kopia: ${new Date(t).toLocaleDateString('pl')}</p>`:''}<div class="btns">${dl?'<button class="main" data-do="backup">Zapisz kopię</button>':''}<button class="btn" data-do="restore">Wczytaj kopię</button></div><p>Wczytana kopia dopisuje osoby do drzewa. Te, które już w nim są, wracają do stanu z kopii.</p>
-  <h3>Eksport do innych programów</h3><p>Format GEDCOM, bez zdjęć.${local?'':' Plik zapisuje się jako .txt, więc przed wczytaniem zmień końcówkę na .ged.'}</p><div class="btns">${dl?'<button class="btn" data-do="save">Zapisz GEDCOM</button>':''}<button class="btn" data-do="copy">Kopiuj treść</button></div><p id="expMsg" role="status"></p>`}
+  <h3>Eksport do innych programów</h3><p>Format GEDCOM, bez zdjęć.${local?'':' Plik zapisuje się jako .txt, więc przed wczytaniem zmień końcówkę na .ged.'}</p><div class="btns">${dl?'<button class="btn" data-do="save">Zapisz GEDCOM</button>':''}<button class="btn" data-do="copy">Kopiuj treść</button></div><p id="expMsg" role="status"></p>${local?'<div id="vers"></div>':''}`}
 
 // ---------- formularz
 const EXIST={parent:i=>{const d=descendants(i);return x=>!d.has(x)&&!P[i].parents.includes(x)},child:i=>{const a=ancestors(i);return x=>!a.has(x)&&P[x].parents.length<2&&!P[x].parents.includes(i)},partner:i=>x=>!union(i,x)};
@@ -356,12 +453,12 @@ function submit(){const f=S.panel,v=f.v,i=f.at,ops=[],err=m=>$('ferr').textConte
   S.panel={t:'person'};S.sel=f.rel=='edit'||f.rel=='first'?id:i;commit(ops,f.rel=='edit'?'Zapisane zmiany':'Dodano: '+[base.first,base.last].filter(Boolean).join(' '));
   if(f.rel=='first')S.focus=id;$('panel').innerHTML='';render();
   if(L&&!L.n.some(n=>n.id==id)){S.focus=i;render()}
-  if(f.rel!='edit')fit(.6);reveal(S.sel)}
+  if(S.all){if(f.rel!='edit')centre(id,Math.max(view.k,.6))}else{if(f.rel!='edit')fit(.6);reveal(S.sel)}}
 function unlink(kind,o){const i=S.sel,cut=(c,p)=>['people/'+c,{...clean(P[c]),parents:P[c].parents.filter(x=>x!=p)}];
   commit([kind=='parent'?cut(i,o):kind=='child'?cut(o,i):['unions/'+union(i,o).id,null]],'Odłączono: '+name(P[o]));render()}
 function remove(){const i=S.sel,n=name(P[i]),near=[...partners(i),...P[i].parents,...kids(i)][0];
   const ops=[...kids(i).map(c=>['people/'+c,{...clean(P[c]),parents:P[c].parents.filter(x=>x!=i)}]),...Object.values(U).filter(u=>u.a==i||u.b==i).map(u=>['unions/'+u.id,null]),['people/'+i,null]];
-  const f=S.focus==i&&near?near:S.focus;S.panel=null;S.sel=null;commit(ops,'Usunięto: '+n);S.focus=P[f]?f:S.focus;render();fit(.6)}
+  const f=S.focus==i&&near?near:S.focus;S.panel=null;S.sel=null;commit(ops,'Usunięto: '+n);S.focus=P[f]?f:S.focus;render();if(!S.all)fit(.6)}
 
 // ---------- kopia zapasowa
 const saveErr=x=>x?.code=='declined'?'Nie zapisano.':x?.code=='host_unavailable'?'Ta aplikacja nie zapisuje plików. Otwórz drzewo w przeglądarce.':'Nie udało się zapisać pliku.';
@@ -378,6 +475,15 @@ async function backup(){
     try{localStorage.setItem('drzewo-kopia',Date.now())}catch{}
     note=miss?`Kopia zapisana, ale nie wszystkie zdjęcia udało się odczytać. Brakuje: ${miss}.`:'Kopia zapisana. Przenieś ją też w inne miejsce, na przykład na Dysk Google.'
   }catch(x){note=saveErr(x)}work='';if(S.panel?.t=='export')panel();status()}
+// wcześniejsze wersje w telefonie: dopisujemy tylko osoby i więzi, których teraz brakuje
+async function recover(t){const o=await local.history.get(t);if(!o||demo)return;const ops=[],back=new Set,know=x=>P[x]||back.has(x);
+  for(const k of Object.keys(o)){const id=k.split('/')[1];if(k[0]=='p'&&!P[id])back.add(id)}
+  for(const id of back){const d=o['people/'+id];ops.push(['people/'+id,{...d,parents:(d.parents||[]).filter(know)}])}
+  for(const p of Object.values(P)){const add=(o['people/'+p.id]?.parents||[]).filter(x=>back.has(x)&&!p.parents.includes(x)).slice(0,2-p.parents.length);if(add.length)ops.push(['people/'+p.id,{...clean(p),parents:[...p.parents,...add]}])}
+  for(const[k,d]of Object.entries(o))if(k[0]=='u'&&!U[k.split('/')[1]]&&(back.has(d.a)||back.has(d.b))&&know(d.a)&&know(d.b))ops.push([k,d]);
+  if(!back.size)return;S.panel=null;S.sel=null;commit(ops,'Przywrócono osób: '+back.size);render();if(S.all)fit()}
+async function versions(){const e=$('vers');if(!e||!local?.history)return;const l=(await local.history.list()).map(v=>({...v,miss:v.people.filter(([i])=>!P[i])})).filter((v,i,l)=>v.miss.length&&l.findIndex(w=>w.miss.map(String).join()==v.miss.map(String).join())==i);if(!$('vers'))return;
+  $('vers').innerHTML='<h3>Usunięte osoby</h3>'+(l.length?'<p>Aplikacja sama pamięta wcześniejsze wersje drzewa. Przywrócenie dopisuje brakujące osoby i nie zmienia reszty.</p>'+l.slice(0,12).map(v=>`<div class="row"><button class="go" data-ver="${v.t}">Przywróć: ${esc(v.miss.slice(0,3).map(x=>x[1]).join(', '))}${v.miss.length>3?` i jeszcze ${v.miss.length-3}`:''}<small>stan z ${esc(new Date(v.t).toLocaleString('pl',{dateStyle:'medium',timeStyle:'short'}))}</small></button></div>`).join(''):'<p>Nikogo nie brakuje względem zapamiętanych wersji. Jeśli usuniesz osobę, przywrócisz ją tutaj.</p>')}
 async function restore(file){
   if(work||demo||!file)return;let o;try{o=JSON.parse(await file.text())}catch{}
   if(o?.app!='drzewo'||!o.docs||typeof o.docs!='object'){note='To nie jest kopia tego drzewa.';status();return}
@@ -418,16 +524,16 @@ function example(){demo=new Map;const a=(id,first,last,sex,birth,parents=[],x={}
   a('dj','Józef','Przykładowski','M','02.11.1931',['pj'],d('1999',{birthPlace:'Kutno',note:'Stolarz. Po wojnie przeniósł się do Łodzi.'}));a('bj','Helena','Przykładowska','K','1934',[],d('2015',{maiden:'Wymyślska'}));
   a('dk','Stefan','Zmyślony','M','1930',[],d('2004'));a('bk','Irena','Zmyślona','K','1937');a('pj','Wincenty','Przykładowski','M','ok. 1899',[],d('1944'));a('ci','Danuta','Zmyślona','K','1965',['dk','bk']);
   a('mz','Marek','Fikcyjny','M','1986');a('c1','Zosia','Fikcyjna','K','2015',['ja','mz']);a('c2','Franek','Fikcyjny','M','2018',['ja','mz']);
-  u('t','m','1985');u('dj','bj','1956');u('dk','bk','1960');u('ja','mz','2013');S={focus:'ja',sel:null,panel:null};undo=[];rebuild();render();fit(.6)}
+  u('t','m','1985');u('dj','bj','1956');u('dk','bk','1960');u('ja','mz','2013');S={all:S.all,focus:'ja',sel:null,panel:null};undo=[];rebuild();render();fit(.6)}
 
 // ---------- zdarzenia
 $('panel').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
-  if(D.open){const id=D.open;if(!L.n.some(n=>n.id==id)){S.focus=id;render();fit(.6)}open(id)}
+  if(D.open){const id=D.open;if(!L.n.some(n=>n.id==id)){S.focus=id;render();fit(.6)}open(id);if(S.all)centre(id,Math.max(view.k,.6))}
   else if(D.add)startForm(D.add,S.sel);else if(D.photo)photo(S.sel,+D.photo);else if(D.do=='photo')$('file').click();else if(D.off)unlink(D.off,D.id);
   else if(D.seg){S.panel.v[D.seg]=D.v;sync()}
-  else if(D.do=='close')leave();else if(D.do=='edit')startForm('edit',S.sel);else if(D.do=='focus')setFocus(S.sel);else if(D.do=='del')remove();
+  else if(D.do=='close')leave();else if(D.do=='edit')startForm('edit',S.sel);else if(D.do=='focus'){if(S.all)show(false);else setFocus(S.sel)}else if(D.do=='del')remove();
   else if(D.do=='cancel'){S.panel=P[S.sel]?{t:'person'}:null;$('panel').innerHTML='';render()}
-  else if(D.do=='backup')backup();else if(D.do=='restore')$('back').click();
+  else if(D.ver)recover(+D.ver);else if(D.do=='backup')backup();else if(D.do=='restore')$('back').click();
   else if(D.do=='copy')try{await navigator.clipboard.writeText(gedcom());$('expMsg').textContent='Skopiowane.'}catch{$('expMsg').textContent='Przeglądarka nie pozwoliła skopiować.'}
   else if(D.do=='save')try{await dl.save({filename:local?'drzewo.ged':'drzewo-gedcom.txt',data:gedcom()});$('expMsg').textContent='Plik gotowy.'}catch(x){$('expMsg').textContent=saveErr(x)}});
 $('panel').addEventListener('submit',e=>{e.preventDefault();submit()});
@@ -435,9 +541,11 @@ $('panel').addEventListener('input',e=>{if(e.target.id=='q')return listRows();co
 const keep=()=>window.claude?.hot?.snapshot?.(()=>({S,view,demo:demo?[...demo]:null}));
 $('bList').onclick=()=>{S.sel=null;S.panel={t:'list'};$('panel').innerHTML='';render();if(innerWidth>719)$('q').focus()};
 $('bExp').onclick=()=>{S.sel=null;S.panel={t:'export'};$('panel').innerHTML='';render()};
-$('bUndo').onclick=doUndo;$('toast').lastElementChild.onclick=doUndo;
+$('bUndo').onclick=doUndo;
 $('start').onclick=()=>startForm('first',null);$('demo').onclick=example;
 $('zIn').onclick=()=>zoom(1.3);$('zOut').onclick=()=>zoom(1/1.3);$('zFit').onclick=()=>fit();
+const show=all=>{if(!!S.all==all)return fit(all?0:.6);S.all=all;try{localStorage.setItem('drzewo-widok',all?'all':'')}catch{}if(!all&&S.sel)S.focus=S.sel;render();fit(all?0:.6)};
+$('vNear').onclick=()=>show(false);$('vAll').onclick=()=>show(true);
 addEventListener('keydown',e=>{if(ph){if(e.key=='Escape')photo();if(e.key=='ArrowLeft')photo(ph.id,ph.n-1);if(e.key=='ArrowRight')photo(ph.id,ph.n+1);return}
   if(e.key=='Escape'&&S.panel){leave()}
   if((e.ctrlKey||e.metaKey)&&e.key=='z'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();doUndo()}});
