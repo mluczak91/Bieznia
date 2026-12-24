@@ -410,8 +410,12 @@ const same=i=>Object.values(P).filter(p=>p.id!=i&&P[i].parents.length==1&&p.pare
 const gend=(s,x)=>x=='K'?s.replace(/(s|c|dz)ki$/,'$1ka'):x=='M'?s.replace(/(s|c|dz)ka$/,'$1ki'):s;
 function guess(f,sex){const p=P[f.at];if(!p)return'';if(f.rel=='partner')return'';if(f.rel=='sibling')return gend(str(p.maiden||p.last),sex);
   if(f.rel=='parent')return gend(str(p.maiden||p.last),sex);const o=P[f.v.other],d=p.sex=='M'?p:o?.sex=='M'?o:p;return gend(str(d.last),sex)}
+// płeć z imienia: polskie imiona żeńskie kończą się na -a, poniżej wyjątki
+const HE=new Set('kuba barnaba kosma bonawentura jarema dyzma zawisza juda jona seba luka sasza misza grisza alosza jasza wania kola dima nikita ilia ilja mustafa kostia saba batista'.split(' '));
+const SHE=new Set('miriam mirjam beatrycze noemi naomi nel nell rut ruth karmen carmen dolores mercedes ines inez iris agnes ingrid astrid karin kirsten doris salome zoe chloe nicole nicol nikol nikole vivien vivienne abigail rachel esther elizabeth elisabeth margaret margarete hildegard irmgard edeltraud gertrud gertrude waltraud ingeborg helen helene ellen irene marie anne annemarie sophie judith edith alice michelle jennifer kate emily amelie lili lilly lily mary betty nancy lucy rose grace jane joan gabi kim simone yvonne denise charlotte claire catherine katherine'.split(' '));
+const sexOf=s=>{const n=fold(str(s).trim()).split(/[\s-]+/)[0];return n.length<3?'':HE.has(n)?'M':SHE.has(n)||n.endsWith('a')?'K':'M'};
 function startForm(rel,at){const f={t:'form',rel,at,v:{mode:'new',sex:'',type:'m'}},p=P[at];
-  if(rel=='edit'){for(const k of['first','last','maiden','sex','birth','birthPlace','death','deathPlace','note'])f.v[k]=str(p[k]);f.v.dead=!!p.dead;f.touched=true;for(const o of partners(at)){const u=union(at,o);f.v['type_'+o]=u?.type||'';f.v['date_'+o]=str(u?.date)}}
+  if(rel=='edit'){for(const k of['first','last','maiden','sex','birth','birthPlace','death','deathPlace','note'])f.v[k]=str(p[k]);f.v.dead=!!p.dead;f.touched=true;f.picked=!!p.sex;for(const o of partners(at)){const u=union(at,o);f.v['type_'+o]=u?.type||'';f.v['date_'+o]=str(u?.date)}}
   else if(p){if(rel=='parent'){f.v.sex=p.parents.length?g(p.parents[0],'K','M',''):'';f.v.also=true}
     if(rel=='partner')f.v.sex=g(at,'K','M','');if(rel=='child')f.v.other=partners(at)[0]||'';f.v.last=guess(f,f.v.sex)}
   S.panel=f;if(at)S.sel=at;$('panel').innerHTML='';render();$('f_first')?.focus({preventScroll:true})}
@@ -425,7 +429,7 @@ function form(){const f=S.panel,v=f.v,p=P[f.at],i=f.at;
   return`<form novalidate>`+head(T[f.rel],p&&f.rel!='edit'?'Dla: '+name(p):'')+
   (pl.length?seg('mode',[['new','Nowa osoba'],['old','Ktoś z drzewa']]):'')+
   `<div data-if="old">${sel('pick','Kto',[['','Wybierz'],...pl.map(x=>[x,name(P[x])+(life(P[x])?` (${life(P[x])})`:'')])])}</div>
-  <div data-if="new">${inp('first','Imię')}<div class="lab">Płeć</div>${seg('sex',[['K','Kobieta'],['M','Mężczyzna'],['','Nie podano']])}<div class="two">${inp('last','Nazwisko')}<div data-if="maiden">${inp('maiden','Z domu')}</div></div>
+  <div data-if="new">${inp('first','Imię')}<div class="lab">Płeć</div>${seg('sex',[['K','Kobieta'],['M','Mężczyzna']])}<div class="two">${inp('last','Nazwisko')}<div data-if="maiden">${inp('maiden','Z domu')}</div></div>
   <div class="two">${inp('birth','Data urodzenia','12.05.1923')}${inp('birthPlace','Miejsce urodzenia')}</div><small>Data może być niepełna: 1923 albo ok. 1890.</small>
   ${chk('dead','Nie żyje')}<div class="two" data-if="dead">${inp('death','Data śmierci')}${inp('deathPlace','Miejsce śmierci')}</div>
   <label for="f_note">Notatka<textarea id="f_note" name="note" rows="3" maxlength="5000">${esc(v.note)}</textarea></label></div>`+
@@ -530,14 +534,14 @@ function example(){demo=new Map;const a=(id,first,last,sex,birth,parents=[],x={}
 $('panel').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
   if(D.open){const id=D.open;if(!L.n.some(n=>n.id==id)){S.focus=id;render();fit(.6)}open(id);if(S.all)centre(id,Math.max(view.k,.6))}
   else if(D.add)startForm(D.add,S.sel);else if(D.photo)photo(S.sel,+D.photo);else if(D.do=='photo')$('file').click();else if(D.off)unlink(D.off,D.id);
-  else if(D.seg){S.panel.v[D.seg]=D.v;sync()}
+  else if(D.seg){S.panel.v[D.seg]=D.v;if(D.seg=='sex')S.panel.picked=true;sync()}
   else if(D.do=='close')leave();else if(D.do=='edit')startForm('edit',S.sel);else if(D.do=='focus'){if(S.all)show(false);else setFocus(S.sel)}else if(D.do=='del')remove();
   else if(D.do=='cancel'){S.panel=P[S.sel]?{t:'person'}:null;$('panel').innerHTML='';render()}
   else if(D.ver)recover(+D.ver);else if(D.do=='backup')backup();else if(D.do=='restore')$('back').click();
   else if(D.do=='copy')try{await navigator.clipboard.writeText(gedcom());$('expMsg').textContent='Skopiowane.'}catch{$('expMsg').textContent='Przeglądarka nie pozwoliła skopiować.'}
   else if(D.do=='save')try{await dl.save({filename:local?'drzewo.ged':'drzewo-gedcom.txt',data:gedcom()});$('expMsg').textContent='Plik gotowy.'}catch(x){$('expMsg').textContent=saveErr(x)}});
 $('panel').addEventListener('submit',e=>{e.preventDefault();submit()});
-$('panel').addEventListener('input',e=>{if(e.target.id=='q')return listRows();const f=S.panel;if(f?.t!='form'||!e.target.name)return;const k=e.target.name;f.dirty=true;$('ferr').textContent='';f.v[k]=e.target.type=='checkbox'?e.target.checked:e.target.value;if(k=='last')f.touched=true;if(k=='dead'||k=='other')sync();keep()});
+$('panel').addEventListener('input',e=>{if(e.target.id=='q')return listRows();const f=S.panel;if(f?.t!='form'||!e.target.name)return;const k=e.target.name;f.dirty=true;$('ferr').textContent='';f.v[k]=e.target.type=='checkbox'?e.target.checked:e.target.value;if(k=='last')f.touched=true;if(k=='first'&&!f.picked){const x=sexOf(f.v.first);if(x&&x!=f.v.sex){f.v.sex=x;sync()}}if(k=='dead'||k=='other')sync();keep()});
 const keep=()=>window.claude?.hot?.snapshot?.(()=>({S,view,demo:demo?[...demo]:null}));
 $('bList').onclick=()=>{S.sel=null;S.panel={t:'list'};$('panel').innerHTML='';render();if(innerWidth>719)$('q').focus()};
 $('bExp').onclick=()=>{S.sel=null;S.panel={t:'export'};$('panel').innerHTML='';render()};
