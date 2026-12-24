@@ -27,7 +27,8 @@ header button:disabled{opacity:.45;cursor:default}
 #bar{background:var(--sun);color:var(--sunink);padding:6px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex:none}
 #bar button{background:#2b2300;color:#fff;flex:none}
 main{flex:1;position:relative;min-height:0;display:flex}
-#stage{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#left{flex:1;display:flex;flex-direction:column}
+#stage{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
 #world svg{position:absolute;overflow:visible;left:0;top:0;width:1px;height:1px}
 #world path{fill:none;stroke:var(--branch);stroke-width:3.5;stroke-linecap:round}
@@ -53,10 +54,10 @@ main{flex:1;position:relative;min-height:0;display:flex}
 .card.s{box-shadow:0 0 0 4px var(--sun)}.card.f.s{box-shadow:0 0 0 4px #fff}
 .more{position:absolute;min-height:30px;height:30px;padding:0 9px;border-radius:15px;background:var(--ink);color:var(--card);font-size:14px;font-weight:700}
 .more::after{content:"";position:absolute;inset:-7px}
-#zoom{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px 6px;pointer-events:none}
-#zoom button{pointer-events:auto}
-.seg2{display:flex;margin-left:auto;background:var(--panel);border-radius:12px;padding:0}
-#zoom .seg2 button{padding-inline:11px;border-radius:12px}
+#zoom{flex:none;display:flex;gap:6px;padding:8px 12px;background:var(--panel);border-top:1px solid var(--line)}
+#zoom button{background:var(--field);min-width:44px;padding-inline:10px;font-weight:700;display:grid;place-items:center;white-space:nowrap}
+.seg2{display:flex;margin-left:auto;background:var(--field);border-radius:12px;padding:0}
+#zoom .seg2 button{padding-inline:11px;border-radius:12px;display:block}
 #zoom .seg2 [aria-pressed=true]{background:var(--sun);color:var(--sunink)}
 .far .card b{font-size:32px;line-height:1.1}.far .card span{font-size:25px;line-height:1.1}.far .card small{display:none}
 #zoom button{background:var(--panel);min-width:44px;font-weight:700}
@@ -100,8 +101,8 @@ input::placeholder{color:var(--soft);opacity:.85}
 <header><h1>Drzewo genealogiczne</h1><button id="bList">Osoby</button><button id="bUndo" disabled aria-label="Cofnij ostatnią zmianę" title="Cofnij ostatnią zmianę"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11H9"/></svg></button><button id="bExp" >Kopia</button></header>
 <div id="bar" role="status" hidden><span></span><button hidden></button></div>
 <main>
-<div id="stage"><div id="world"></div>
-<div id="zoom"><button id="zOut" aria-label="Oddal">−</button><button id="zIn" aria-label="Przybliż">+</button><button id="zFit">Dopasuj</button><span class="seg2" role="group" aria-label="Widok drzewa"><button id="vNear" aria-pressed="true">Bliscy</button><button id="vAll" aria-pressed="false">Wszyscy <b id="nAll"></b></button></span></div></div>
+<div id="left"><div id="stage"><div id="world"></div></div>
+<div id="zoom"><button id="zOut" aria-label="Oddal">−</button><button id="zIn" aria-label="Przybliż">+</button><button id="zFit" aria-label="Dopasuj do ekranu" title="Dopasuj do ekranu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><span class="seg2" role="group" aria-label="Widok drzewa"><button id="vNear" aria-pressed="true">Bliscy</button><button id="vAll" aria-pressed="false">Wszyscy <b id="nAll"></b></button></span></div></div>
 <div id="empty"><p id="loading">Wczytuję drzewo…</p><div id="intro" hidden style="display:grid;justify-items:center">
 <div class="ghost"><i>babcia</i><i>dziadek</i><i>babcia</i><i>dziadek</i></div><div class="stem"></div><div class="trunk"></div>
 <div class="ghost"><i>mama</i><i>tata</i></div><div class="stem" style="width:26%"></div><div class="trunk"></div>
@@ -191,7 +192,7 @@ function partners(id){const s=[];for(const u of UN[id]||[]){const o=u.a==id?u.b:
 const sibs=id=>[...new Set(P[id].parents.flatMap(kids))].filter(x=>x!=id).sort(byAge);
 function reach(id,step){const s=new Set,q=[id];while(q.length)for(const n of step(q.pop()))if(!s.has(n)){s.add(n);q.push(n)}return s}
 const ancestors=id=>reach(id,i=>P[i].parents),descendants=id=>reach(id,kids);
-const g=(id,m,k,n)=>P[id].sex=='M'?m:P[id].sex=='K'?k:n;
+const g=(id,m,k,n)=>{const x=P[id].sex||sexOf(P[id].first);return x=='M'?m:x=='K'?k:n};
 const pra=n=>'pra'.repeat(Math.max(0,n));
 const relUp=(id,d)=>d==1?g(id,'ojciec','matka','rodzic'):pra(d-2)+g(id,'dziadek','babcia','dziadek/babcia');
 const relDown=(id,d)=>d==1?g(id,'syn','córka','dziecko'):pra(d-2)+g(id,'wnuk','wnuczka','wnuk/wnuczka');
@@ -199,13 +200,15 @@ function relPartner(id,o,d){const t=union(id,o)?.type;if(d==0)return t=='m'?g(o,
 const relSib=(id,s)=>{const a=P[id].parents,b=P[s].parents,h=a.length==2&&b.length==2&&!a.every(x=>b.includes(x));return h?g(s,'przyrodni brat','przyrodnia siostra','przyrodnie rodzeństwo'):g(s,'brat','siostra','rodzeństwo')};
 
 // ---------- układ drzewa
+// Dziecko z jednym zapisanym rodzicem, który ma dokładnie jednego partnera, rysujemy od środka pary. Wpisów to nie zmienia.
+const pair=i=>{const l=P[i].parents;if(l.length!=1)return l;const q=partners(l[0]);return q.length==1&&q[0]!=i&&!descendants(i).has(q[0])?[l[0],q[0]]:l};
 const shift=(b,dx,dy)=>({n:b.n.map(n=>({...n,x:n.x+dx,y:n.y+dy})),e:b.e.map(e=>({...e,x1:e.x1+dx,x2:e.x2+dx,y1:e.y1+dy,y2:e.y2+dy,by:e.by+dy}))});
 const put=(r,b,dx,dy)=>{const s=shift(b,dx,dy);r.n.push(...s.n);r.e.push(...s.e)};
 const mline=(a,b,x1,x2,y)=>({x1,x2,y1:y,y2:y,by:y,d:union(a,b)?.type=='r'});
 function down(id,d,path){
   const ps=partners(id),row=[id,...ps],rw=row.length*W+(row.length-1)*GP,r={n:[],e:[]},blocks=[];
   if(!path.has(id)){const p2=new Set(path).add(id),ks=kids(id);
-    [null,...ps].forEach((o,i)=>{for(const k of ks)if((P[k].parents.find(x=>x!=id)||null)==o)blocks.push({i,b:down(k,d+1,p2)})})}
+    [null,...ps].forEach((o,i)=>{for(const k of ks)if((pair(k).find(x=>x!=id)||null)==o)blocks.push({i,b:down(k,d+1,p2)})})}
   const kw=blocks.reduce((s,x)=>s+x.b.w,0)+GX*Math.max(0,blocks.length-1);
   r.w=Math.max(rw,kw);const rx=(r.w-rw)/2;r.cx=rx+W/2;
   row.forEach((o,i)=>{const x=rx+i*(W+GP);r.n.push({id:o,x,y:0,rel:i?relPartner(id,o,d):d?relDown(o,d):''});if(i)r.e.push(mline(id,o,x-GP,x,H/2))});
@@ -214,11 +217,11 @@ function down(id,d,path){
   return r}
 function up(id,d,path){ // blok przodków osoby; y=0 to rząd rodziców, wyżej ujemne
   const r={n:[],e:[],w:0,cx:0};if(path.has(id))return r;const p2=new Set(path).add(id);
-  const ps=[...P[id].parents].sort((a,b)=>g(a,0,2,1)-g(b,0,2,1));if(!ps.length)return r;
+  const real=P[id].parents,ps=[...pair(id)].sort((a,b)=>g(a,0,2,1)-g(b,0,2,1));if(!ps.length)return r;
   let x=0;const cs=[];
-  for(const p of ps){const a=up(p,d+1,p2),w=Math.max(W,a.w),c=a.w?Math.min(Math.max(a.cx,W/2),w-W/2):W/2;
+  for(const p of ps){const own=real.includes(p),a=own?up(p,d+1,p2):{n:[],e:[],w:0,cx:0},w=Math.max(W,a.w),c=a.w?Math.min(Math.max(a.cx,W/2),w-W/2):W/2;
     put(r,a,x,-(H+GY));if(a.w)r.e.push({x1:x+a.cx,y1:a.one?-GY:-GY-H/2,x2:x+c,y2:0,by:-GY/2});
-    r.n.push({id:p,x:x+c-W/2,y:0,rel:relUp(p,d)});cs.push(x+c);x+=w+GP}
+    r.n.push({id:p,x:x+c-W/2,y:0,rel:own?relUp(p,d):''});cs.push(x+c);x+=w+GP}
   r.w=x-GP;r.one=ps.length==1;r.cx=r.one?cs[0]:(cs[0]+cs[1])/2;
   if(!r.one)r.e.push(mline(ps[0],ps[1],cs[0]+W/2,cs[1]-W/2,H/2));
   return r}
@@ -265,7 +268,7 @@ function part(ids){
   const U1={},off={};const place=u=>u.m.forEach((i,n)=>{U1[i]=u;off[i]=n*(W+GP)});units.forEach(place);
   const rows=[];units.forEach(u=>(rows[u.g]??=[]).push(u));for(let i=0;i<rows.length;i++)rows[i]??=[];
   const cx=i=>U1[i].x+off[i]+W/2;
-  const fam=new Map;for(const i of ids)if(P[i].parents.length){const k=[...P[i].parents].sort().join('|');if(!fam.has(k))fam.set(k,{p:P[i].parents,c:[]});fam.get(k).c.push(i)}
+  const fam=new Map;for(const i of ids)if(P[i].parents.length){let l=pair(i);if(l.length>1&&P[i].parents.length<2&&U1[l[0]]!=U1[l[1]])l=P[i].parents;const k=[...l].sort().join('|');if(!fam.has(k))fam.set(k,{p:l,c:[]});fam.get(k).c.push(i)}
   const F=[...fam.values()];
   const src=f=>{const[a,b]=f.p;if(!b)return cx(a);if(U1[a]!=U1[b])return(cx(a)+cx(b))/2;const o=Math.max(off[a],off[b]);return U1[a].x+o-GP/2};
   const famOf={};F.forEach(f=>f.c.forEach(c=>famOf[c]=f));const famBy=new Map(units.map(u=>[u,[]]));F.forEach(f=>famBy.get(U1[f.p[0]]).push(f));
@@ -319,6 +322,8 @@ function view1(){if(!S.all)return layout(S.focus);
   const rel={};for(const n of layout(S.focus).n)rel[n.id]??=n.rel;const w=whole();
   return{...w,n:w.n.map(n=>({...n,rel:rel[n.id]||'',f:n.id==S.focus?1:0}))}}
 
+function straight(l){const m=new Map;for(const e of l)if(e.y1!=e.y2){const k=[e.x1,e.y1,e.by].join();if(!m.has(k))m.set(k,[]);m.get(k).push(e)}
+  for(const f of m.values()){const c=f.reduce((a,b)=>Math.abs(b.x2-b.x1)<Math.abs(a.x2-a.x1)?b:a);if(Math.abs(c.x2-c.x1)<=17)for(const e of f)e.x1=c.x2}return l}
 function curve(e){const{x1,y1,x2,y2,by}=e,dx=x2-x1;if(y1==y2)return`M${x1} ${y1}H${x2}`;if(Math.abs(dx)<2)return`M${x1} ${y1}V${y2}`;
   const q=Math.min(16,Math.abs(dx)/2,Math.abs(y2-by)),s=Math.sign(dx)*q;return`M${x1} ${y1}V${by-q}Q${x1} ${by} ${x1+s} ${by}H${x2-s}Q${x2} ${by} ${x2} ${by+q}V${y2}`}
 
@@ -327,7 +332,7 @@ function render(){
   const n=Object.keys(P).length,intro=loaded&&!n&&S.panel?.t!='form';
   $('empty').hidden=n>0||(loaded&&!intro);$('loading').hidden=loaded;$('intro').hidden=!intro;if(intro)$('intro').style.display='grid';else $('intro').style.display='none';
   $('bList').hidden=$('bExp').hidden=$('zoom').hidden=!n;$('bUndo').hidden=!n&&!undo.length;
-  if(n){L=view1();$('nAll').textContent=n;$('vNear').setAttribute('aria-pressed',String(!S.all));$('vAll').setAttribute('aria-pressed',String(!!S.all));
+  if(n){L=view1();straight(L.e);$('nAll').textContent=n;$('vNear').setAttribute('aria-pressed',String(!S.all));$('vAll').setAttribute('aria-pressed',String(!!S.all));
     $('world').innerHTML=`<svg aria-hidden="true">${L.e.map(e=>`<path class="${e.d?'d':''}" d="${curve(e)}"/>`).join('')}</svg>`+L.n.map(c=>{const p=P[c.id];
       return`<button class="card${p.photos[0]?' p':''}${c.f?' f':''}${c.id==S.sel?' s':''}" data-id="${esc(c.id)}" style="left:${c.x}px;top:${c.y}px;width:${W}px">${p.photos[0]?`<img src="${src(p.photos[0])}" alt="" draggable="false">`:''}<b>${esc(p.first||p.last||'?')}</b><span>${esc(p.first?p.last:'')}</span><small>${esc([c.rel,life(p)].filter(Boolean).join(', '))}</small></button>`+
       (c.more?`<button class="more" data-focus="${esc(c.id)}" style="left:${c.x+W-34}px;top:${c.y-13}px" aria-label="Pokaż bliskich, których tu nie widać: ${c.more}">+${c.more}</button>`:'')}).join('');
@@ -335,9 +340,9 @@ function render(){
   }else{L=null;$('world').innerHTML=''}
   if(S.panel?.t!='form'||!$('panel').querySelector('form'))panel();status()}
 function apply(){$('world').style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;$('world').classList.toggle('far',view.k<.42)}
-function area(){const s=$('stage').getBoundingClientRect(),p=$('panel');let h=s.height;if(!p.hidden&&innerWidth<720)h=Math.max(150,h-p.offsetHeight);return{w:s.width,h}}
+function area(){const s=$('stage').getBoundingClientRect(),p=$('panel');let h=s.height;if(!p.hidden&&innerWidth<720)h=Math.max(150,Math.min(h,p.getBoundingClientRect().top-s.top));return{w:s.width,h}}
 function centre(id,k){const n=L?.n.find(n=>n.id==id);if(!n)return;const a=area();if(k)view.k=k;view.x=a.w/2-(n.x+W/2)*view.k;view.y=a.h/2-(n.y+H/2)*view.k;apply()}
-function fit(min=.12){if(!L)return;const a=area(),[x,y,X,Y]=L.box,k=Math.min(1.1,(a.w-32)/(X-x),(a.h-(S.all?130:56))/(Y-y));if(S.all)min=0;if(k<min)return centre(S.focus,min);
+function fit(min=.12){if(!L)return;const a=area(),[x,y,X,Y]=L.box,k=Math.min(1.1,(a.w-32)/(X-x),(a.h-56)/(Y-y));if(S.all)min=0;if(k<min)return centre(S.focus,min);
   view={k,x:a.w/2-(x+X)/2*k,y:a.h/2-(y+Y)/2*k};apply()}
 function reveal(id){const n=L?.n.find(n=>n.id==id);if(!n)return;const a=area(),x=n.x*view.k+view.x,y=n.y*view.k+view.y;if(x<8||y<20||x+W*view.k>a.w-8||y+H*view.k>a.h-8)centre(id)}
 function setFocus(id){S.focus=id;render();fit(.6)}
@@ -394,7 +399,7 @@ function person(){const p=P[S.sel],i=p.id,ps=partners(i),ss=sibs(i),ks=kids(i);
   return head(name(p),p.maiden?`z domu ${p.maiden}`:'')+(p.photos.length?`<div class="pics">${p.photos.map((x,n)=>`<button data-photo="${n}" aria-label="Powiększ zdjęcie ${n+1}"><img src="${src(x)}" alt=""></button>`).join('')}</div>`:'')+ev('Ur.',p.birth,p.birthPlace)+(p.dead?ev('Zm.',p.death,p.deathPlace)||'<p>Nie żyje</p>':'')+(p.note?`<p>${esc(p.note)}</p>`:'')+
   `<div class="btns"><button class="main" data-do="edit">Edytuj</button>${assets&&!demo?`<button class="btn" data-do="photo"${busy&&!busy.err?' disabled':''}>Dodaj zdjęcie</button>`:''}${S.all?'<button class="btn" data-do="focus">Pokaż bliskich</button>':i==S.focus?'':'<button class="btn" data-do="focus">Ustaw w środku drzewa</button>'}</div>${busy?.id==i?`<p role="status" class="${busy.err?'err':''}">${esc(busy.m)}</p>`:''}
   <h3>Dodaj do rodziny</h3><div class="btns" style="margin-top:4px">${p.parents.length<2?'<button class="btn" data-add="parent">Rodzica</button>':''}<button class="btn" data-add="partner">Partnera</button><button class="btn" data-add="child">Dziecko</button>${p.parents.length?'<button class="btn" data-add="sibling">Rodzeństwo</button>':''}</div>${p.parents.length?'':'<p><small>Rodzeństwo dodasz, gdy wpiszesz choć jednego rodzica.</small></p>'}`+
-  sec('Rodzice',p.parents,x=>rowOf(x,relUp(x,1),'parent'))+sec('Partnerzy',ps,x=>rowOf(x,[relPartner(i,x,0),str(union(i,x)?.date)&&'ślub '+union(i,x).date].filter(Boolean).join(', '),union(i,x)?'partner':''))+sec('Dzieci',ks,x=>rowOf(x,relDown(x,1),'child'))+sec('Rodzeństwo',ss,x=>rowOf(x,relSib(i,x)))+
+  sec('Rodzice',p.parents,x=>rowOf(x,relUp(x,1),'parent'))+sec('Partnerzy',ps,x=>rowOf(x,[relPartner(i,x,0),str(union(i,x)?.date)&&'ślub '+union(i,x).date].filter(Boolean).join(', '),union(i,x)?'partner':''))+ps.filter(x=>union(i,x)).flatMap(x=>[[i,x],[x,i]]).map(([a,b])=>[a,b,step(a,b)]).filter(q=>q[2].length).map(([a,b,l])=>`<p>${esc(name(P[b]))} nie jest zapisan${g(b,'y','a','y/a')} jako rodzic: ${esc(names(l))}.</p><button class="btn" data-step="${esc(a)}" data-with="${esc(b)}">Dopisz jako ${g(b,'ojca','matkę','rodzica')}</button>`).join('')+sec('Dzieci',ks,x=>rowOf(x,relDown(x,1),'child'))+sec('Rodzeństwo',ss,x=>rowOf(x,relSib(i,x)))+
   '<div class="btns"><button class="del" data-do="del">Usuń z drzewa</button></div>'}
 function list(){return head('Osoby')+'<label for="q">Szukaj po imieniu, nazwisku, miejscu lub roku</label><input id="q" type="search" autocomplete="off"><div id="rows"></div>'}
 const fold=s=>s.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -407,6 +412,9 @@ function exp(){const t=last();return head('Kopia i eksport')+`<h3>Kopia zapasowa
 const EXIST={parent:i=>{const d=descendants(i);return x=>!d.has(x)&&!P[i].parents.includes(x)},child:i=>{const a=ancestors(i);return x=>!a.has(x)&&P[x].parents.length<2&&!P[x].parents.includes(i)},partner:i=>x=>!union(i,x)};
 const pool=(r,i)=>EXIST[r]?Object.keys(P).filter(x=>x!=i).filter(EXIST[r](i)).sort((a,b)=>name(P[a]).localeCompare(name(P[b]),'pl')):[];
 const same=i=>Object.values(P).filter(p=>p.id!=i&&P[i].parents.length==1&&p.parents.length==1&&p.parents[0]==P[i].parents[0]);
+const lone=i=>kids(i).filter(k=>P[k].parents.length==1);
+const step=(a,b)=>lone(a).filter(k=>k!=b&&!descendants(k).has(b));
+const names=l=>l.map(x=>P[x].first||name(P[x])).join(', ');
 const gend=(s,x)=>x=='K'?s.replace(/(s|c|dz)ki$/,'$1ka'):x=='M'?s.replace(/(s|c|dz)ka$/,'$1ki'):s;
 function guess(f,sex){const p=P[f.at];if(!p)return'';if(f.rel=='partner')return'';if(f.rel=='sibling')return gend(str(p.maiden||p.last),sex);
   if(f.rel=='parent')return gend(str(p.maiden||p.last),sex);const o=P[f.v.other],d=p.sex=='M'?p:o?.sex=='M'?o:p;return gend(str(d.last),sex)}
@@ -415,9 +423,9 @@ const HE=new Set('kuba barnaba kosma bonawentura jarema dyzma zawisza juda jona 
 const SHE=new Set('miriam mirjam beatrycze noemi naomi nel nell rut ruth karmen carmen dolores mercedes ines inez iris agnes ingrid astrid karin kirsten doris salome zoe chloe nicole nicol nikol nikole vivien vivienne abigail rachel esther elizabeth elisabeth margaret margarete hildegard irmgard edeltraud gertrud gertrude waltraud ingeborg helen helene ellen irene marie anne annemarie sophie judith edith alice michelle jennifer kate emily amelie lili lilly lily mary betty nancy lucy rose grace jane joan gabi kim simone yvonne denise charlotte claire catherine katherine'.split(' '));
 const sexOf=s=>{const n=fold(str(s).trim()).split(/[\s-]+/)[0];return n.length<3?'':HE.has(n)?'M':SHE.has(n)||n.endsWith('a')?'K':'M'};
 function startForm(rel,at){const f={t:'form',rel,at,v:{mode:'new',sex:'',type:'m'}},p=P[at];
-  if(rel=='edit'){for(const k of['first','last','maiden','sex','birth','birthPlace','death','deathPlace','note'])f.v[k]=str(p[k]);f.v.dead=!!p.dead;f.touched=true;f.picked=!!p.sex;for(const o of partners(at)){const u=union(at,o);f.v['type_'+o]=u?.type||'';f.v['date_'+o]=str(u?.date)}}
+  if(rel=='edit'){for(const k of['first','last','maiden','sex','birth','birthPlace','death','deathPlace','note'])f.v[k]=str(p[k]);f.v.dead=!!p.dead;f.touched=true;f.picked=!!p.sex;f.v.sex=str(p.sex)||sexOf(p.first);for(const o of partners(at)){const u=union(at,o);f.v['type_'+o]=u?.type||'';f.v['date_'+o]=str(u?.date)}}
   else if(p){if(rel=='parent'){f.v.sex=p.parents.length?g(p.parents[0],'K','M',''):'';f.v.also=true}
-    if(rel=='partner')f.v.sex=g(at,'K','M','');if(rel=='child')f.v.other=partners(at)[0]||'';f.v.last=guess(f,f.v.sex)}
+    if(rel=='partner'){f.v.sex=g(at,'K','M','');f.v.kids=!partners(at).length}if(rel=='child')f.v.other=partners(at)[0]||'';f.v.last=guess(f,f.v.sex)}
   S.panel=f;if(at)S.sel=at;$('panel').innerHTML='';render();$('f_first')?.focus({preventScroll:true})}
 function form(){const f=S.panel,v=f.v,p=P[f.at],i=f.at;
   const T={first:'Pierwsza osoba',edit:'Edytuj osobę',parent:'Dodaj rodzica',partner:'Dodaj partnera',child:'Dodaj dziecko',sibling:'Dodaj rodzeństwo'};
@@ -433,7 +441,7 @@ function form(){const f=S.panel,v=f.v,p=P[f.at],i=f.at;
   <div class="two">${inp('birth','Data urodzenia','12.05.1923')}${inp('birthPlace','Miejsce urodzenia')}</div><small>Data może być niepełna: 1923 albo ok. 1890.</small>
   ${chk('dead','Nie żyje')}<div class="two" data-if="dead">${inp('death','Data śmierci')}${inp('deathPlace','Miejsce śmierci')}</div>
   <label for="f_note">Notatka<textarea id="f_note" name="note" rows="3" maxlength="5000">${esc(v.note)}</textarea></label></div>`+
-  (f.rel=='partner'?`<div class="two">${sel('type','Relacja',ty)}${inp('date','Data ślubu')}</div>`:'')+
+  (f.rel=='partner'?`<div class="two">${sel('type','Relacja',ty)}${inp('date','Data ślubu')}</div>${lone(i).length?chk('kids','Także rodzic: '+esc(names(lone(i)))):''}`:'')+
   (f.rel=='child'&&partners(i).length?sel('other','Drugi rodzic',[...partners(i).map(x=>[x,name(P[x])]),['','Nieznany lub inny']]):'')+
   (also.length?chk('also','Także rodzic: '+esc(also.map(x=>x.first||name(x)).join(', '))):'')+
   (f.rel=='edit'?partners(i).map(o=>`<h3>${esc(name(P[o]))}</h3><div class="two">${sel('type_'+o,'Relacja',union(i,o)&&!kids(i).some(k=>P[k].parents.includes(o))?ty:[['','Nie podano'],...ty])}${inp('date_'+o,'Data ślubu')}</div>`).join(''):'')+
@@ -452,7 +460,7 @@ function submit(){const f=S.panel,v=f.v,i=f.at,ops=[],err=m=>$('ferr').textConte
   if(f.rel=='sibling')base.parents=[...P[i].parents];
   if(!old||f.rel=='child')ops.push(['people/'+id,base]);
   if(f.rel=='parent')for(const c of[P[i],...(v.also?same(i):[])]){if(old&&(c.id==id||descendants(c.id).has(id)))continue;ops.push(['people/'+c.id,{...clean(c),parents:[...c.parents,id]}])}
-  if(f.rel=='partner')ops.push(uni(i,id,v.type||'m',s('date')));
+  if(f.rel=='partner'){ops.push(uni(i,id,v.type||'m',s('date')));if(v.kids)for(const k of old?step(i,id):lone(i))ops.push(['people/'+k,{...clean(P[k]),parents:[...P[k].parents,id]}])}
   if(f.rel=='edit')for(const o of partners(i)){const u=union(i,o),t=v['type_'+o]??u?.type??'',d=s('date_'+o);if(t){if(u?.type!=t||str(u?.date)!=d)ops.push(uni(i,o,t,d))}else if(u)ops.push(['unions/'+u.id,null])}
   S.panel={t:'person'};S.sel=f.rel=='edit'||f.rel=='first'?id:i;commit(ops,f.rel=='edit'?'Zapisane zmiany':'Dodano: '+[base.first,base.last].filter(Boolean).join(' '));
   if(f.rel=='first')S.focus=id;$('panel').innerHTML='';render();
@@ -533,6 +541,7 @@ function example(){demo=new Map;const a=(id,first,last,sex,birth,parents=[],x={}
 // ---------- zdarzenia
 $('panel').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
   if(D.open){const id=D.open;if(!L.n.some(n=>n.id==id)){S.focus=id;render();fit(.6)}open(id);if(S.all)centre(id,Math.max(view.k,.6))}
+  else if(D.step){commit(step(D.step,D.with).map(k=>['people/'+k,{...clean(P[k]),parents:[...P[k].parents,D.with]}]),'Dopisano rodzica: '+name(P[D.with]));render();reveal(S.sel)}
   else if(D.add)startForm(D.add,S.sel);else if(D.photo)photo(S.sel,+D.photo);else if(D.do=='photo')$('file').click();else if(D.off)unlink(D.off,D.id);
   else if(D.seg){S.panel.v[D.seg]=D.v;if(D.seg=='sex')S.panel.picked=true;sync()}
   else if(D.do=='close')leave();else if(D.do=='edit')startForm('edit',S.sel);else if(D.do=='focus'){if(S.all)show(false);else setFocus(S.sel)}else if(D.do=='del')remove();
@@ -554,13 +563,13 @@ addEventListener('keydown',e=>{if(ph){if(e.key=='Escape')photo();if(e.key=='Arro
   if(e.key=='Escape'&&S.panel){leave()}
   if((e.ctrlKey||e.metaKey)&&e.key=='z'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();doUndo()}});
 const st=$('stage'),pts=new Map;let moved=false;
-st.addEventListener('pointerdown',e=>{if(e.target.closest('#zoom'))return;if(!pts.size)moved=false;pts.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});if(pts.size>1)moved=true});
+st.addEventListener('pointerdown',e=>{if(!pts.size)moved=false;pts.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY});if(pts.size>1)moved=true});
 addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const r=st.getBoundingClientRect(),old=[...pts.values()].map(q=>({...q}));
   if(!moved&&Math.hypot(e.clientX-p.sx,e.clientY-p.sy)<8)return;moved=true;p.x=e.clientX;p.y=e.clientY;const now=[...pts.values()];
   const mid=a=>a.length>1?[(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2]:[a[0].x,a[0].y],[ox,oy]=mid(old),[nx,ny]=mid(now);view.x+=nx-ox;view.y+=ny-oy;
   if(now.length>1){const d=a=>Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1;zoom(d(now)/d(old),nx-r.left,ny-r.top)}else apply()});
 const end=e=>pts.delete(e.pointerId);addEventListener('pointerup',end);addEventListener('pointercancel',end);
-st.addEventListener('click',e=>{if(e.target.closest('#zoom'))return;if(e.detail&&moved){moved=false;return}const b=e.target.closest('.card,.more');if(!b)return;if(b.dataset.focus)setFocus(b.dataset.focus);else open(b.dataset.id)});
+st.addEventListener('click',e=>{if(e.detail&&moved){moved=false;return}const b=e.target.closest('.card,.more');if(!b)return;if(b.dataset.focus)setFocus(b.dataset.focus);else open(b.dataset.id)});
 st.addEventListener('wheel',e=>{e.preventDefault();const r=st.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 const ro=new ResizeObserver(()=>{if(L&&S.panel?.t!='form'){const id=S.sel||S.focus;reveal(id)}});ro.observe(st);
 
