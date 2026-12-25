@@ -39,7 +39,8 @@ header h1{flex:1;white-space:nowrap}header button{pointer-events:auto}
 #labs button{position:fixed;min-height:0;padding:3px 7px;border-radius:7px;font-size:11.5px;line-height:1.18;max-width:108px;overflow-wrap:break-word;text-align:left;background:#1b2326e0;border-color:#5b6a6d}
 #ty .d{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
 #diary .e{border-top:1px solid var(--line);padding:12px 0}#diary .e p{margin:4px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}#diary textarea,#diary input[type=datetime-local]{width:100%;background:#182023;color:inherit;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;min-height:44px}#diary label{display:block;margin:10px 0 4px;color:var(--mut);font-size:14px}
-#list,#diary{padding-top:0}#list .top,#diary .top{top:0;padding-top:calc(12px + env(safe-area-inset-top))}
+#list,#diary,#me{padding-top:0}#list .top,#diary .top,#me .top{top:0;padding-top:calc(12px + env(safe-area-inset-top))}
+#me .rowb{margin:8px 0}#mf label{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;padding:4px 0;font-size:15px}#mf input{min-height:44px;width:100%;border-radius:12px;border:1px solid var(--line);background:#182023;padding:0 10px;text-align:right}#mf h2{font-size:16px;margin:14px 0 2px}
 #acts{display:flex;flex-wrap:wrap;gap:6px}#acts button{border-radius:99px;font-size:15px;padding:0 13px}#avg h2{font-size:17px;margin:12px 0 4px}#avg .a{display:grid;grid-template-columns:104px 1fr auto;gap:10px;align-items:center;font-size:15px;padding:4px 0}#avg .a i{display:block;height:8px;border-radius:4px;background:#182023}#avg .a i::before{content:"";display:block;height:100%;width:var(--w);border-radius:4px;background:#d99a00}#avg p{color:var(--mut);font-size:14px;margin:4px 0 10px}
 #diary svg{width:100%;height:90px;display:block;margin:8px 0}#diary .rowb{margin:8px 0;flex-wrap:wrap}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:8px}.seg button{padding:0 2px;font-size:14px}
@@ -50,15 +51,15 @@ header h1{flex:1;white-space:nowrap}header button{pointer-events:auto}
 #list .row{display:flex;align-items:flex-start;gap:8px;border-top:1px solid var(--line);padding:6px 0}#list .row details{flex:1}#list .row>button{font-size:14px;padding:0 12px}#list summary span{width:14px;height:14px;border-radius:50%;flex:none}
 #peel label{display:flex;justify-content:space-between;gap:8px;font-size:15px}#peel b{color:var(--acc);text-align:right}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc);display:block}
-#list,#diary{position:fixed;inset:0 0 0 auto;width:min(400px,100%);background:#222c2f;padding:calc(12px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;z-index:5}
-#list .top,#diary .top{display:flex;gap:8px;position:sticky;top:0;background:#222c2f;padding-bottom:8px;z-index:1}
+#list,#diary,#me{position:fixed;inset:0 0 0 auto;width:min(400px,100%);background:#222c2f;padding:calc(12px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;z-index:5}
+#list .top,#diary .top,#me .top{display:flex;gap:8px;position:sticky;top:0;background:#222c2f;padding-bottom:8px;z-index:1}
 #q{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#182023;padding:0 12px}
 #list section{border-top:1px solid var(--line);padding:8px 0}
 #list h3{margin:0;font-size:16px;display:flex;align-items:center;gap:10px;min-height:44px}
 #list h3 span{width:14px;height:14px;border-radius:50%;flex:none}#list h3 em{flex:1;font-style:normal}
 #list h3 button{font-size:14px;padding:0 12px}
 #list section>button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 0 8px 24px;font-size:15px}
-#list footer,#diary footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:12px}a{color:var(--acc)}
+#list footer,#diary footer,#me footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:12px}a{color:var(--acc)}
 #tag{position:fixed;left:0;top:0;pointer-events:none;font-size:14px;font-weight:600;background:var(--acc);color:#221a00;border-radius:8px;padding:3px 8px;white-space:nowrap;will-change:transform}
 #load{position:fixed;inset:0;display:grid;place-content:center;gap:12px;text-align:center;padding:30px}
 #load progress{width:min(260px,70vw);accent-color:var(--acc);margin:auto}
@@ -74,13 +75,15 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc);displa
 <nav id="sys" aria-label="Układy"></nav>
 <div id="bot">
  <div id="card" hidden><h2></h2><i></i><p></p><div id="deep" hidden></div><div><button id="iso" aria-pressed="false">Tylko to</button><button id="hide">Ukryj</button><button id="twin">Druga strona</button><button id="shut">Zamknij</button></div></div>
- <div id="peel"><div class="tabs" id="tab" role="group" aria-label="Narzędzie"><button data-t="w">Warstwy</button><button data-t="l">Lupa</button><button data-t="r">RTG</button><button data-t="p">Przekrój</button><button data-t="e">Rozsuń</button><button data-t="m">Ruch</button><button data-t="b">Ból</button></div>
+ <div id="peel"><div class="tabs" id="tab" role="group" aria-label="Narzędzie"><button data-t="w">Warstwy</button><button data-t="l">Lupa</button><button data-t="r">RTG</button><button data-t="p">Przekrój</button><button data-t="e">Rozsuń</button><button data-t="m">Ruch</button><button data-t="n">Nerwy</button><button data-t="b">Ból</button><button data-t="j">Moja sylwetka</button></div>
  <div id="tw"><label for="st"><span>Zdejmuj warstwy</span><b id="stn"></b></label><div class="rowb"><input id="st" type="range" min="0" max="5" step="1" value="1"><button id="lb" aria-pressed="false" style="flex:none;padding:0 12px">Podpisy</button></div></div>
  <div id="tl" hidden><label for="ls"><span>W lupie widać</span><b id="lsn"></b></label><input id="ls" type="range" min="1" max="5" step="1" value="3"></div>
  <div id="tr" hidden><label for="xr"><span>Prześwietl tkanki</span><b id="xrn">0%</b></label><input id="xr" type="range" min="0" max="100" value="0"></div>
  <div id="tp" hidden><div class="seg" id="ax" role="group" aria-label="Płaszczyzna"><button data-a="">Bez cięcia</button><button data-a="y">Poprzeczny</button><button data-a="z">Czołowy</button><button data-a="x">Strzałkowy</button></div><input id="cp" type="range" min="0" max="1000" value="500" aria-label="Położenie przekroju"></div>
  <div id="te" hidden><label for="ex"><span>Rozsuń struktury</span><b id="exn">0%</b></label><input id="ex" type="range" min="0" max="100" value="0"></div>
  <div id="tm" hidden><div class="tabs" id="mv" role="group" aria-label="Ruch"></div><div class="rowb"><button id="play" style="flex:none;width:84px">Start</button><input id="ph" type="range" min="0" max="1000" value="0" aria-label="Faza ruchu"></div></div>
+ <div id="tn" hidden><div class="tabs" id="nv" role="group" aria-label="Nerw"></div><p id="nt" style="margin:0 0 8px;font-size:14px;line-height:1.35"></p></div>
+ <div id="tj" hidden><p id="jt" style="margin:0 0 8px;font-size:14px;line-height:1.35"></p><div class="rowb"><button id="ja" aria-pressed="false">Atlas</button><button id="jb" aria-pressed="false">Ja</button><button id="jd">Moje dane</button></div></div>
  <div id="tb" hidden><div class="tabs" id="ty" role="group" aria-label="Rodzaj bólu"></div><label for="pw"><span>Siła bólu</span><b id="pwn">5/10</b></label><input id="pw" type="range" min="0" max="10" step="1" value="5"><div class="rowb"><button id="pen" aria-pressed="false">Zaznaczaj</button><button id="undo">Cofnij</button><button id="save">Zapisz</button><button id="book">Dziennik</button></div></div></div>
 </div>
 <aside id="list" hidden aria-label="Lista struktur"><div class="top"><input id="q" type="search" placeholder="Szukaj, np. łąkotka" aria-label="Szukaj struktury"><button id="close">Zamknij</button></div><div id="groups"></div>
@@ -90,8 +93,12 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc);displa
 <div class="rowb"><button id="quick">Szybki wpis bez zaznaczania</button></div>
 <div id="form" hidden><p id="fp" style="margin:4px 0"></p><label for="fv">Siła bólu: <b id="fvn"></b></label><input id="fv" type="range" min="0" max="10" step="1"><label id="al">Co robiłeś? Możesz wybrać kilka</label><div id="acts" role="group" aria-labelledby="al"></div><label for="when">Kiedy</label><input id="when" type="datetime-local"><label for="note">Notatka, np. po bieganiu, przy schylaniu</label><textarea id="note" rows="3"></textarea><div class="rowb"><button id="ok" style="background:var(--acc);color:#221a00">Zapisz wpis</button><button id="no">Anuluj</button></div></div>
 <div id="chart"></div><div id="avg"></div><div id="ents"></div>
-<div class="rowb"><button id="rep">Raport dla fizjoterapeuty</button></div><div class="rowb"><button id="exp">Zapisz kopię</button><button id="imp">Wczytaj kopię</button><input id="file" type="file" accept=".json,application/json" hidden></div><p id="msg" role="status"></p>
+<div class="rowb"><button id="rep">Raport dla fizjoterapeuty</button></div><p><a href="../bieg/">Nagraj i przeanalizuj bieg</a></p><div class="rowb"><button id="exp">Zapisz kopię</button><button id="imp">Wczytaj kopię</button><input id="file" type="file" accept=".json,application/json" hidden></div><p id="msg" role="status"></p>
 <footer><p>Dziennik jest tylko w tej przeglądarce i nic nie jest nigdzie wysyłane. Wyczyszczenie danych przeglądarki go usunie, więc co jakiś czas warto zapisać kopię. Kopia i raport zawierają prywatne dane.</p><p>Zaznaczenie pokazuje, gdzie boli, a nie dlaczego.</p></footer></aside>
+<aside id="me" hidden aria-label="Moja sylwetka"><div class="top"><h1 style="flex:1;align-self:center">Moja sylwetka</h1><button id="mclose">Zamknij</button></div>
+<p>Wpisz pomiary z wagi z analizą składu ciała albo wczytaj plik. Wystarczą trzy pierwsze pola, reszta dopasuje osobno ręce, tułów i nogi.</p><div id="mf"></div>
+<div class="rowb"><button id="mok" style="background:var(--acc);color:#221a00">Zapisz i pokaż</button></div><div class="rowb"><button id="mimp">Wczytaj plik</button><button id="mexp">Zapisz plik</button><button id="mdel">Usuń dane</button><input id="mfile" type="file" accept=".json,application/json" hidden></div><p id="mmsg" role="status"></p>
+<footer><p>Dane zostają tylko w tej przeglądarce i nic nie jest wysyłane.</p><p>Sylwetka jest liczona z objętości: waga i procent tłuszczu dają objętość ciała, a masy ręki, tułowia i nogi jej podział. To proporcje, a nie skan 3D: twarz, wcięcie w talii, przyczepy mięśni i przebieg nerwów pochodzą z atlasu. Wagi domowe szacują skład ciała z oporu elektrycznego, więc wynik też jest szacunkiem.</p></footer></aside>
 <div id="load"><h1>Człowiek 3D</h1><progress id="pr" max="1" value="0"></progress><span id="lt">Wczytuję model (13 MB)…</span></div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
@@ -174,22 +181,25 @@ const DEPTH={},IDM={};
 function depthMat(mir){return DEPTH[mir]??=(()=>{const m=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});m.customProgramCacheKey=()=>'dp';m.onBeforeCompile=s=>{Object.assign(s.uniforms,uni(mir));s.vertexShader=vert(s.vertexShader)};return m})()}
 function idMat(mir,side,cp){const k=mir+'|'+side+'|'+!!cp;const m=IDM[k]??=(()=>{const m=new THREE.MeshBasicMaterial({side,toneMapped:false});m.customProgramCacheKey=()=>'id'+mir;m.onBeforeCompile=s=>{Object.assign(s.uniforms,uni(mir));s.vertexShader='varying vec4 vI;\n'+vert(s.vertexShader).replace('vD=aI','vI=aI;vD=aI');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vI;'+LENS).replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+LCUT).replace('#include <opaque_fragment>',`gl_FragColor=vec4(vI.xy,${mir?'1.':'0.'},1.);`).replace('#include <colorspace_fragment>','')};return m})();m.clippingPlanes=cp;return m}
+const TM={value:0};
 const plane=new THREE.Plane(new THREE.Vector3(0,-1,0),0);let cut='';
 function mat(kind,mir){
- const [,hex,type,sec]=KIND[kind],u={base:{value:new THREE.Color(hex)},uSec:{value:new THREE.Color(sec)},uSel:{value:0},uC:{value:0},uX:{value:0}};
+ const [,hex,type,sec]=KIND[kind],u={base:{value:new THREE.Color(hex)},uSec:{value:new THREE.Color(sec)},uTint:{value:/skora|stroj|nerw/.test(kind)?1:0},uNv:{value:kind=='nerw'?1:0},uTm:TM,uSel:{value:0},uC:{value:0},uX:{value:0}};
  const m=new THREE.MeshPhysicalMaterial({side:/skora|stroj|narzad|mozg/.test(kind)?THREE.DoubleSide:THREE.FrontSide,clearcoat:[0,.38,.3,.08,.6,.06,.45][type],clearcoatRoughness:type==4?.22:.34,sheen:type==5?.35:0,sheenColor:new THREE.Color('#ffb59a'),sheenRoughness:.5});
  m.userData={u,kind};m.clipShadows=true;m.customProgramCacheKey=()=>'h'+type;
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,u,uni(mir));const vc=type==6;
   s.vertexShader=vert(s.vertexShader).replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=pose(objectNormal,0.);').replace('#include <common>','#include <common>\nattribute vec3 aQ;attribute float aT;attribute float aA;varying vec3 vQ,vP;varying float vT,vA;'+(vc?'attribute vec3 aC;varying vec3 vC;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=aQ;vP=position;vT=aT;vA=aA;'+(vc?'vC=aC;':''));
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 base,uSec;uniform float uSel,uX,uC;varying vec3 vQ,vP;varying float vT,vA;'+(vc?'varying vec3 vC;':'')+'\n'+LENS+NOISE).replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+LCUT)
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 base,uSec;uniform float uSel,uX,uC,uTint,uNv,uTm;varying vec3 vQ,vP;varying float vT,vA;'+(vc?'varying vec3 vC;':'')+'\n'+LENS+NOISE).replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+LCUT)
   .replace('#include <color_fragment>',`vec3 col=vec3(1.);float rough=.5,hgt=0.;{${BODY[type]}}
+   if(uTint>.5&&uNv<.5)col=mix(col,vec3(.02,.62,.58)*(.8+.4*col.g),vT*.85);
    float ao=mix(clamp(vA*1.15,0.,1.),1.,.06+uC*.42);vec3 aoc=pow(vec3(ao),vec3(1.05,1.5,1.55));diffuseColor.rgb=col*mix(aoc,vec3(1.),.12);`)
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(rough+(1.-ao)*.25,.05,1.);')
   .replace('#include <normal_fragment_maps>',`{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec2 dh=vec2(dFdx(hgt),dFdy(hgt));
    vec3 r1=cross(sy,normal),r2=cross(normal,sx);float de=dot(sx,r1)*faceDirection;vec3 g=sign(de)*(dh.x*r1+dh.y*r2);vec3 nn=abs(de)*normal-g;if(dot(nn,nn)>0.)normal=normalize(nn);}`)
   .replace('#include <emissivemap_fragment>',`float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.2);totalEmissiveRadiance+=uSel*(vec3(1.,.72,.2)*(.10+fr*.9));
-   float rim=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.);diffuseColor.a*=mix(1.,.25+2.2*rim,uX);`)
+   float rim=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.);diffuseColor.a*=mix(1.,.25+2.2*rim,uX);if(uTint>.5&&uNv<.5)diffuseColor.a=max(diffuseColor.a,vT*.58);
+   if(uNv>.5){float ph=fract((vP.y-uTm*5.)/3.2),pu=smoothstep(.0,.12,ph)*(1.-smoothstep(.12,.34,ph));totalEmissiveRadiance+=vT*(vec3(1.,.62,.08)*.35+vec3(1.,.95,.6)*pu*1.8);}`)
   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=ao;reflectedLight.indirectSpecular*=ao*ao;reflectedLight.directSpecular*=mix(ao,1.,.3);\n#if defined(USE_CLEARCOAT)\nclearcoatSpecularIndirect*=ao*ao;clearcoatSpecularDirect*=mix(ao,1.,.3);\n#endif')
   .replace('#include <opaque_fragment>',`#include <opaque_fragment>
    #if NUM_CLIPPING_PLANES > 0
@@ -208,8 +218,9 @@ const JT={};
 function joints(meta,buf){const f=(n,s='L')=>meta.find(r=>r.pl==n&&r.k!='x'),mid=r=>r.lo.map((x,i)=>(x+r.hi[i])/2);
  const tip=(n,top,w=.3)=>{const r=f(n),s=new Uint16Array(buf,r.p,r.v*3),a=[0,0,0];let c=0;for(let i=0;i<r.v;i++){const p=[0,1,2].map(k=>r.lo[k]+s[i*3+k]/65535*(r.hi[k]-r.lo[k]));if(top?p[1]>r.hi[1]-w:p[1]<r.lo[1]+w){c++;for(let k=0;k<3;k++)a[k]+=p[k]}}return a.map(x=>x/c)};
  const hip=mid(f('Więzadło głowy kości udowej')),k1=mid(f('Łąkotka boczna')),k2=mid(f('Łąkotka przyśrodkowa')),an=mid(f('Kość skokowa')),sh=tip('Kość ramienna',true,.42),el=tip('Kość ramienna',false,.3),wr=tip('Kość promieniowa',false,.3);
- hip[0]+=.12;JT.J=[hip,[(k1[0]+k2[0])/2,(k1[1]+k2[1])/2+.2,(k1[2]+k2[2])/2-.02],an,sh,el];JT.J.forEach((p,i)=>G.uJ.value[i].set(...p));
- const d=[el[0]-sh[0],el[1]-sh[1]],l=Math.hypot(...d);JT.ad=[d[0]/l,d[1]/l];const e=[wr[0]-el[0],wr[1]-el[1]],m=Math.hypot(...e);JT.fd=[e[0]/m,e[1]/m];JT.el=l;G.uAxs.value.set(-JT.fd[1],JT.fd[0],0)}
+ hip[0]+=.12;JT.wl=Math.hypot(wr[0]-el[0],wr[1]-el[1]);JT.J=[hip,[(k1[0]+k2[0])/2,(k1[1]+k2[1])/2+.2,(k1[2]+k2[2])/2-.02],an,sh,el];JT.J.forEach((p,i)=>G.uJ.value[i].set(...p));
+ const d=[el[0]-sh[0],el[1]-sh[1]],l=Math.hypot(...d);JT.ad=[d[0]/l,d[1]/l];const e=[wr[0]-el[0],wr[1]-el[1]],m=Math.hypot(...e);JT.fd=[e[0]/m,e[1]/m];JT.el=l;G.uAxs.value.set(-JT.fd[1],JT.fd[0],0);JT.J0=JT.J.map(p=>[...p]);{const m=mid(f('Czwarta kość śródręcza'));JT.m4=medF(m[0],m[1])}}
+const medF=(s,y)=>(s-JT.J0[4][0])*JT.fd[1]-(y-JT.J0[4][1])*JT.fd[0];
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 const LEGB=/udowa$|piszczelowa$|strzałkowa$|Rzepka|śródstopia|stop|paluch|skokowa|piętowa|sześcienna|Kość klinowata (pośr|przyś|bocz)|palca$/,ARMB=/ramienna$|promieniowa$|łokciowa$|śródręcza|kciuka|palca wsk|palca śr|palca ser|palca mał|łódeczk|księżyc|trójgran|groch|czworob|główkow|haczyk/;
 function weigh(x,y,z,r,w){w[0]=w[1]=w[2]=w[3]=0;const J=JT.J,s=Math.abs(x);
@@ -250,7 +261,7 @@ async function load(){
    if(r.s=='L'){const b={r,mir:true,side:'R',c:c.clone().multiply(new THREE.Vector3(-1,1,1)),R};insts.push(b);byId[r.id].push(b);a.twin=b;b.twin=a}}
   const at={position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(N,4,true),aT:new THREE.BufferAttribute(T,1,true),aA:new THREE.BufferAttribute(A,1,true),aW:new THREE.BufferAttribute(W,4,true),aO:new THREE.BufferAttribute(O,4,true),aI:new THREE.BufferAttribute(ID,4,true)};at.aQ=hasQ?new THREE.BufferAttribute(Q,3):at.position;if(C)at.aC=new THREE.BufferAttribute(C,4,true);
   const geo=ix=>{const g=new THREE.BufferGeometry();for(const n in at)g.setAttribute(n,at[n]);g.setIndex(ix);g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),40);return g};
-  const B=batch[k]={I,at,geo,full:new THREE.BufferAttribute(I,1),m:[]};
+  const B=batch[k]={L,I,at,geo,full:new THREE.BufferAttribute(I,1),m:[]};
   for(const mir of[false,true]){const n=mir?L.filter(r=>r.s=='L').reduce((a,r)=>a+r.i,0):ni;if(!n)continue;const ia=new THREE.BufferAttribute(new Uint32Array(n),1);ia.setUsage(THREE.DynamicDrawUsage);
    const me=new THREE.Mesh(geo(ia),mat(k,mir));me.userData.mir=mir;me.customDepthMaterial=depthMat(mir);if(mir)me.scale.x=-1;me.frustumCulled=false;me.castShadow=me.receiveShadow=true;scene.add(me);B.m.push(me)}}
  for(const a of insts)if(a.r.s=='N'||a.r.s=='R')a.twin=insts.find(b=>b!=a&&b.r.pl==a.r.pl&&b.r.k==a.r.k);
@@ -270,10 +281,10 @@ function apply(){
  $('stn').textContent=filter&&!/Mięśnie/.test(SYS[sysI][0])?SYS[sysI][0]:STAGE[stage];$('st').value=stage;$('st').setAttribute('aria-valuetext',STAGE[stage]);$('xrn').textContent=Math.round(xray*100)+'%';
  $('reset').hidden=!(hidden.size||off.size||iso||cut||xray||explode||move);$('iso').setAttribute('aria-pressed',iso);
  [...$('sys').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==sysI));for(const b of $('ax').children)b.setAttribute('aria-pressed',b.dataset.a==cut);kick()}
-function look(me,k,s){const m=me.material,hard=k=='kosc'||k=='chrzastka',gh=iso&&sel.v&&!s,x=!s&&xray&&!hard,tr=!!(gh||x),op=gh?.05:x?Math.pow(1-xray,1.6)*.94+.06:1;
- const sd=cut||/skora|stroj|narzad|mozg/.test(k)?THREE.DoubleSide:THREE.FrontSide,cp=cut?[plane]:null;
+function look(me,k,s){const m=me.material,hard=k=='kosc'||k=='chrzastka',gh=iso&&sel.v&&!s,ns=nerve!=null&&(k=='skora'||k=='stroj'),x=!s&&xray&&!hard,tr=!!(gh||x||ns),op=gh?.05:ns?.2:x?Math.pow(1-xray,1.6)*.94+.06:1;
+ const sd=ns?THREE.FrontSide:cut||/skora|stroj|narzad|mozg/.test(k)?THREE.DoubleSide:THREE.FrontSide,cp=cut?[plane]:null;
  if(m.transparent!=tr||m.side!=sd||!!m.clippingPlanes!=!!cp){m.transparent=tr;m.side=sd;m.clippingPlanes=cp;m.needsUpdate=true}
- m.shadowSide=sd;m.opacity=op;m.depthWrite=!tr||!gh&&xray<.25;m.userData.u.uSel.value=s&&!iso?1:0;m.userData.u.uC.value=cut||explode?1:filter?1.2:0;m.userData.u.uX.value=x?xray:0;me.castShadow=!tr;me.renderOrder=tr?(k=='skora'||k=='stroj'?3:2):0;
+ m.shadowSide=sd;m.opacity=op;m.depthWrite=!tr||!gh&&!ns&&xray<.25;m.userData.u.uSel.value=s&&!iso?1:0;m.userData.u.uC.value=cut||explode?1:filter?1.2:0;m.userData.u.uX.value=x?xray:0;me.castShadow=!tr;me.renderOrder=tr?(k=='skora'||k=='stroj'?3:2):0;
  if(gh&&(k=='skora'||k=='stroj'))me.visible=false}
 const label=a=>a.r.pl+(a.side=='L'?' · lewa strona':a.side=='R'?' · prawa strona':'');
 function pick(a,pt){sel.v=a;iso=iso&&!!a;const c=$('card');c.hidden=!a;$('tag').hidden=!a;
@@ -298,7 +309,7 @@ function draw(){
  key.target.updateMatrixWorld();rim.target.updateMatrixWorld();ren.render(scene,cam);
  if(sel.v){const p=(posed()?bend(sel.p,sel.v):sel.p.clone()).project(cam),t=$('tag'),x=(p.x+1)/2*innerWidth,y=(1-p.y)/2*innerHeight,w=t.offsetWidth;t.style.transform=`translate(${Math.max(6,Math.min(innerWidth-w-6,x-w/2))}px,${Math.max(172,Math.min(innerHeight-40,y-38))}px)`}}
 let slow=0,last=0,lt0=0;
-function tick(t){if(playing&&move){const d=Math.min(.1,(t-lt0)/1000);pt=(pt+d/MOVES[move][0])%1;$('ph').value=pt*1000;setPose()}lt0=t;
+function tick(t){if(playing&&move){const d=Math.min(.1,(t-lt0)/1000);pt=(pt+d/MOVES[move][0])%1;$('ph').value=pt*1000;setPose()}lt0=t;if(nerve!=null&&!calm){TM.value=t/1000%1e4;dirty=true}
  if(labels){if(dirty){if($('labs').firstChild)clearLab();labT=t+260}else if(labT&&t>labT){labT=0;putLabels()}}}
 
 function loop(t){requestAnimationFrame(loop);step();ctl.update();tick(t);if(!dirty){last=0;return}dirty=false;
@@ -310,9 +321,9 @@ const TYPES={'Ostry':'#ff3b30','Tępy':'#9b5de5','Piekący':'#ff9500','Drętwien
 let paint=false,ptype='Ostry',stroke=0,dots=[];
 const marks=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.6,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
  const m=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}),900);m.count=0;m.frustumCulled=false;m.renderOrder=5;m.setColorAt(0,new THREE.Color());scene.add(m);return m})();
-function showDots(D){const o=new THREE.Object3D(),c=new THREE.Color();marks.count=Math.min(900,D.length);D.slice(0,900).forEach((d,i)=>{const n=new THREE.Vector3(...d.n);o.position.set(...d.p).addScaledVector(n,.025);o.lookAt(o.position.clone().add(n));o.scale.setScalar(.34);o.updateMatrix();marks.setMatrixAt(i,o.matrix);marks.setColorAt(i,c.set(TYPES[d.t]||'#ff3b30'))});marks.instanceMatrix.needsUpdate=true;marks.instanceColor.needsUpdate=true;kick()}
+function showDots(D){const o=new THREE.Object3D(),c=new THREE.Color();marks.count=Math.min(900,D.length);D.slice(0,900).forEach((d,i)=>{const n=new THREE.Vector3(...d.n);o.position.set(...onMe(d.p)).addScaledVector(n,.025);o.lookAt(o.position.clone().add(n));o.scale.setScalar(.34);o.updateMatrix();marks.setMatrixAt(i,o.matrix);marks.setColorAt(i,c.set(TYPES[d.t]||'#ff3b30'))});marks.instanceMatrix.needsUpdate=true;marks.instanceColor.needsUpdate=true;kick()}
 function dab(x,y){if(dots.length>=900)return;aim(x,y);let best=null;const S=new THREE.Sphere();for(const a of insts){if(a.r.k!='skora'&&a.r.pl!='Spodenki')continue;S.set(a.c,a.R*1.02);if(!rc.ray.intersectsSphere(S))continue;const h=hitRest(a);if(h&&(!best||h.distance<best.h.distance))best={a,h}}
- if(!best)return;const p=best.h.point;if(dots.some(d=>d.s==stroke&&Math.hypot(d.p[0]-p.x,d.p[1]-p.y,d.p[2]-p.z)<.09))return;
+ if(!best)return;const p=new THREE.Vector3(...offMe(best.h.point.toArray()));if(dots.some(d=>d.s==stroke&&Math.hypot(d.p[0]-p.x,d.p[1]-p.y,d.p[2]-p.z)<.09))return;
  const n=best.h.face.normal.clone();if(best.a.mir)n.x*=-1;if(n.dot(rc.ray.direction)>0)n.negate();const f=x=>+x.toFixed(3);
  const r=best.a.r.pl=='Spodenki'?(p.y>-.1?'Miednica':'Pachwina / udo'):best.a.r.pl.replace(/^Skóra (– )?/,'').replace(/^./,c=>c.toUpperCase());
  dots.push({p:p.toArray().map(f),n:n.toArray().map(f),t:ptype,s:stroke,r:r+(Math.abs(p.x)<.12?' (środek)':p.x>0?' (lewa strona)':' (prawa strona)')});showDots(dots)}
@@ -334,16 +345,17 @@ const EL=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;
 function curve(L){if(L.length<2)return'';const W=360,H=90,a=+new Date(L[0].d),b=+new Date(L.at(-1).d)||a+1,X=e=>12+(W-24)*((+new Date(e.d)-a)/Math.max(1,b-a)),Y=e=>H-12-(H-24)*e.v/10;return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Siła bólu w czasie"><line x1="12" x2="${W-12}" y1="${H-12}" y2="${H-12}" stroke="#7d8b8d"/><polyline fill="none" stroke="#d99a00" stroke-width="2.5" points="${L.map(e=>X(e).toFixed(1)+','+Y(e).toFixed(1)).join(' ')}"/>${L.map(e=>`<circle cx="${X(e).toFixed(1)}" cy="${Y(e).toFixed(1)}" r="4" fill="#d99a00"/>`).join('')}</svg>`}
 const num=n=>n.toLocaleString('pl-PL',{maximumFractionDigits:1}),cnt=n=>n+(n%10>1&&n%10<5&&(n%100<12||n%100>14)?' wpisy':' wpisów');
 const avgs=()=>ACTS.map(a=>{const L=ents.filter(e=>e.a.includes(a));return{a,n:L.length,m:L.reduce((s,e)=>s+e.v,0)/L.length}}).filter(x=>x.n>1).sort((p,q)=>q.m-p.m);
+function week(){const D=864e5,now=Date.now(),g=(a,b)=>ents.filter(e=>{const t=now-new Date(e.d);return t>=a*D&&t<b*D}),A=g(0,7),B=g(7,14),m=L=>L.reduce((s,e)=>s+e.v,0)/L.length;if(A.length<2||B.length<2)return'';return`Ostatnie 7 dni: średnio ${num(m(A))}/10 (${cnt(A.length)}). Poprzednie 7 dni: ${num(m(B))}/10 (${cnt(B.length)}).`}
 const AVGNOTE='Średnia pokazuje tylko, co się zbiega z bólem, a nie co go wywołuje.';
 function fillForm(){const w=withDots&&dots.length;$('fp').textContent=w?'Miejsce: '+where({p:dots,v:1}):'Wpis bez zaznaczonego miejsca.';$('fvn').textContent=$('fv').value+'/10';for(const b of $('acts').children)b.setAttribute('aria-pressed',acts.includes(b.textContent))}
 for(const a of ACTS){const b=document.createElement('button');b.textContent=a;b.onclick=()=>{acts=acts.includes(a)?acts.filter(x=>x!=a):[...acts,a];fillForm()};$('acts').append(b)}
 $('fv').oninput=fillForm;$('quick').onclick=()=>{withDots=false;book(true)};
-function book(form){setPen(false);$('diary').hidden=false;$('form').hidden=!form;$('quick').parentNode.hidden=!!form;if(form){acts=[];$('fv').value=withDots?$('pw').value:0;fillForm();$('diary').scrollTop=0}$('msg').textContent='';const L=[...ents].sort((a,b)=>new Date(a.d)-new Date(b.d));$('chart').innerHTML=curve(L);const A=$('avg'),M=avgs();A.textContent='';if(M.length){A.append(EL('h2','Średni ból przy aktywności'));for(const x of M){const r=EL('div',null,'a'),i=EL('i');i.style.setProperty('--w',x.m*10+'%');r.append(EL('span',x.a),i,EL('span',num(x.m)+'/10 · '+cnt(x.n)));A.append(r)}A.append(EL('p',AVGNOTE))}const E=$('ents');E.textContent='';
+function book(form){setPen(false);$('diary').hidden=false;$('form').hidden=!form;$('quick').parentNode.hidden=!!form;if(form){acts=[];$('fv').value=withDots?$('pw').value:0;fillForm();$('diary').scrollTop=0}$('msg').textContent='';const L=[...ents].sort((a,b)=>new Date(a.d)-new Date(b.d));$('chart').innerHTML=curve(L);const A=$('avg'),M=avgs(),wk=week();A.textContent='';if(wk){const p=EL('p',wk);p.style.color='inherit';p.style.fontSize='16px';A.append(p)}if(M.length){A.append(EL('h2','Średni ból przy aktywności'));for(const x of M){const r=EL('div',null,'a'),i=EL('i');i.style.setProperty('--w',x.m*10+'%');r.append(EL('span',x.a),i,EL('span',num(x.m)+'/10 · '+cnt(x.n)));A.append(r)}A.append(EL('p',AVGNOTE))}const E=$('ents');E.textContent='';
  if(!L.length&&!form)E.append(EL('p','Nie ma jeszcze wpisów. Wybierz rodzaj bólu, zaznacz miejsce palcem na modelu i dotknij „Zapisz”. Dzień bez bólu też warto dodać szybkim wpisem.'));
  for(const e of L.reverse()){const d=EL('div',null,'e');d.append(EL('b',when(e.d)+' · '+e.v+'/10'),EL('p',(e.a.length?e.a.join(', ')+'\n':'')+where(e)+(kinds(e)?'\n'+kinds(e):'')+(e.o?'\n'+e.o:'')));const r=EL('div',null,'rowb'),a=EL('button','Pokaż na modelu'),b=EL('button','Usuń');
   a.onclick=()=>{dots=e.p.map(q=>({...q}));stroke=Math.max(0,...dots.map(q=>q.s));$('pw').value=e.v;$('pwn').textContent=e.v+'/10';$('diary').hidden=true;tab('b');face(e)};
   b.onclick=()=>{if(b.dataset.s){ents=ents.filter(x=>x!=e);keep();book()}else{b.dataset.s=1;b.textContent='Na pewno usunąć?'}};if(e.p.length)r.append(a);r.append(b);d.append(r);E.append(d)}$('rep').hidden=!L.length;if(form){const t=new Date();$('when').value=new Date(t-t.getTimezoneOffset()*6e4).toISOString().slice(0,16);$('note').value=''}}
-function face(e){if(!e.p.length)return;const c=[0,0,0],n=[0,0,0];e.p.forEach(q=>{for(let i=0;i<3;i++){c[i]+=q.p[i]/e.p.length;n[i]+=q.n[i]}});go([n[0],n[1]*.3,n[2]||.01],c,4)}
+function face(e){if(!e.p.length)return;const c=[0,0,0],n=[0,0,0];e.p.forEach(q=>{for(let i=0;i<3;i++){c[i]+=q.p[i]/e.p.length;n[i]+=q.n[i]}});go([n[0],n[1]*.3,n[2]||.01],onMe(c),4)}
 $('save').onclick=()=>{withDots=true;book(true)};$('book').onclick=()=>book(false);$('dclose').onclick=()=>{$('diary').hidden=true};$('no').onclick=()=>{$('diary').hidden=true};
 $('ok').onclick=()=>{const d=new Date($('when').value);ents.push({id:crypto.randomUUID(),d:(isNaN(d)?new Date():d).toISOString(),v:+$('fv').value,a:ACTS.filter(x=>acts.includes(x)),o:$('note').value.trim(),p:withDots?dots:[]});if(keep()){if(withDots){dots=[];showDots(dots)}book();$('msg').textContent='Zapisano.'}else book()};
 const down=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
@@ -353,7 +365,7 @@ $('imp').onclick=()=>$('file').click();$('file').onchange=async e=>{const f=e.ta
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function shot(e,dir){const keepC=[cam.position.clone(),ctl.target.clone()],bg=scene.background;showDots(e.p);scene.background=new THREE.Color('#ffffff');ren.setPixelRatio(1);ren.setSize(360,760,false);cam.clearViewOffset();cam.aspect=360/760;cam.updateProjectionMatrix();ctl.target.set(0,-.05,0);cam.position.set(0,0,dir*33);cam.lookAt(0,-.05,0);draw();const u=ren.domElement.toDataURL('image/jpeg',.85);scene.background=bg;cam.position.copy(keepC[0]);ctl.target.copy(keepC[1]);cam.lookAt(ctl.target);ren.setPixelRatio(PR);size();return u}
 $('rep').onclick=()=>{const L=[...ents].sort((a,b)=>new Date(b.d)-new Date(a.d)).slice(0,20);painMode();const B=L.map(e=>`<section><h2>${esc(when(e.d))} · siła ${e.v}/10</h2><div>${e.p.length?`<img alt="Przód" src="${shot(e,1)}"><img alt="Tył" src="${shot(e,-1)}">`:''}<p>${e.a.length?'<b>Aktywność:</b> '+esc(e.a.join(', '))+'<br>':''}<b>Miejsce:</b> ${esc(where(e))}${kinds(e)?'<br><b>Rodzaj:</b> '+esc(kinds(e)):''}${e.o?'<br><b>Notatka:</b> '+esc(e.o).replace(/\n/g,'<br>'):''}</p></div></section>`).join('');showDots(dots);
- down(new Blob([`<!DOCTYPE html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Raport bólu</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:800px;margin:20px auto;padding:0 16px;color:#111}section{break-inside:avoid;border-top:1px solid #bbb;padding:10px 0}section div{display:flex;flex-wrap:wrap;gap:12px}img{width:150px}p{flex:1 1 220px}h1{font-size:26px}h2{font-size:19px}.k span{margin-right:14px}.k i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}@media print{button{display:none}}</style><h1>Raport bólu</h1><p>Wygenerowano ${esc(when(new Date()))}. Wpisy własne pacjenta, od najnowszych${ents.length>20?' (ostatnie 20 z '+ents.length+')':''}.</p><p class="k">${Object.entries(TYPES).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}</p>${curve([...ents].sort((a,b)=>new Date(a.d)-new Date(b.d)))}${avgs().length?`<h2>Średni ból przy aktywności</h2><p>${avgs().map(x=>esc(x.a)+': '+num(x.m)+'/10 ('+cnt(x.n)+')').join('<br>')}</p><p><small>${AVGNOTE}</small></p>`:''}<button onclick="print()">Drukuj lub zapisz jako PDF</button>${B}</html>`],{type:'text/html'}),`raport-bolu-${day()}.html`);$('msg').textContent='Raport zapisany w Pobranych. Otwórz go i wybierz drukowanie, żeby zrobić PDF.'};
+ down(new Blob([`<!DOCTYPE html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Raport bólu</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:800px;margin:20px auto;padding:0 16px;color:#111}section{break-inside:avoid;border-top:1px solid #bbb;padding:10px 0}section div{display:flex;flex-wrap:wrap;gap:12px}img{width:150px}p{flex:1 1 220px}h1{font-size:26px}h2{font-size:19px}.k span{margin-right:14px}.k i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}@media print{button{display:none}}</style><h1>Raport bólu</h1><p>Wygenerowano ${esc(when(new Date()))}. Wpisy własne pacjenta, od najnowszych${ents.length>20?' (ostatnie 20 z '+ents.length+')':''}.</p><p class="k">${Object.entries(TYPES).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')}</p>${curve([...ents].sort((a,b)=>new Date(a.d)-new Date(b.d)))}${week()?`<p><b>${week()}</b></p>`:''}${avgs().length?`<h2>Średni ból przy aktywności</h2><p>${avgs().map(x=>esc(x.a)+': '+num(x.m)+'/10 ('+cnt(x.n)+')').join('<br>')}</p><p><small>${AVGNOTE}</small></p>`:''}<button onclick="print()">Drukuj lub zapisz jako PDF</button>${B}</html>`],{type:'text/html'}),`raport-bolu-${day()}.html`);$('msg').textContent='Raport zapisany w Pobranych. Otwórz go i wybierz drukowanie, żeby zrobić PDF.'};
 const RT={};
 function idPass(w,ht){ // rysuje numery struktur zamiast kolorow
  const t=RT[w+'x'+ht]??=new THREE.WebGLRenderTarget(w,ht,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});const ms=scene.children.filter(m=>m.isMesh&&m.userData.mir!==undefined&&m.visible),old=ms.map(m=>m.material),bg=scene.background,sh=ren.shadowMap.autoUpdate,L=G.uLen.value.clone();
@@ -417,7 +429,82 @@ function startMove(n){const was=!!move;move=n;pt=0;playing=!!n&&!calm;setPose();
 $('play').onclick=()=>{if(!move)return startMove('Bieg');playing=!playing;$('play').textContent=playing?'Pauza':'Start';kick()};
 $('ph').oninput=e=>{if(!move)startMove('Bieg');playing=false;$('play').textContent='Start';pt=e.target.value/1000;setPose()};
 $('ex').oninput=e=>{const w=explode;explode=(e.target.value/100)**1.3;G.uEx.value=explode;$('exn').textContent=e.target.value+'%';if(!w!=!explode)apply();$('reset').hidden=false;kick()};
-const setSys=(i,fly)=>{sysI=i;filter=SYS[i][1];stage=SYS[i][2];hidden.clear();if(sel.v)pick(null);else apply();if(fly&&SYS[i][3])view(VIEWS.findIndex(v=>v[0]==SYS[i][3]))};
+// Moja sylwetka: przesuniecia wzgledem atlasu; k = obwod tulowia, reki, nogi
+let K=null;
+function legAxis(y){const J=JT.J0,[a,b]=y>J[1][1]?[J[0],J[1]]:[J[1],J[2]],t=Math.max(-.2,Math.min(1.1,(y-a[1])/(b[1]-a[1])));return[a[0]+(b[0]-a[0])*t,a[2]+(b[2]-a[2])*t]}
+const sh_=[0,0,0,0];
+function shape(x,y,z,r,k,o){ // liczone zawsze od ksztaltu atlasu
+ const keepJ=JT.J;JT.J=JT.J0;weigh(x,y,z,r,sh_);JT.J=keepJ;const J=JT.J0,sg=x<0?-1:1,s=Math.abs(x),w=sh_[0],t=k.t-1,arm=sh_[3]>.5,dx=t*.62*J[3][0]+(k.a-1)*.45,dl=t*J[0][0];let X=s,Y=y,Z=z;
+ const wx=1-ss(3.1,4.5,y),wz=1-ss(4.5,5.7,y),up=ss(3,4.3,y)*ss(.35,1.9,s)*(1-ss(5.2,6,y)),free=1-w;
+ X+=free*(s*t*wx+dx*up);Z+=free*(z+.12)*t*wz;
+ if(w>0){if(arm){X+=w*dx;if(!r.rig){const ax=(s-J[3][0])*JT.ad[0]+(y-J[3][1])*JT.ad[1],e=(s-J[4][0])*JT.fd[0]+(y-J[4][1])*JT.fd[1],q=ax<JT.el?[J[3],JT.ad,ax]:[J[4],JT.fd,e],f=(k.a-1)*w*(1-.85*ss(JT.wl-.9,JT.wl+.1,e))*ss(-.2,.9,ax);X+=(s-q[0][0]-q[1][0]*q[2])*f;Y+=(y-q[0][1]-q[1][1]*q[2])*f;Z+=(z-J[3][2]-(J[4][2]-J[3][2])*Math.min(1,Math.max(0,ax/JT.el)))*f}}
+  else{X+=w*dl;if(!r.rig){const c=legAxis(y),f=(k.l-1)*w*(1-.8*ss(J[2][1]+1.3,J[2][1]+.2,-0+J[2][1]*2+1.5-y));X+=(s-c[0])*f;Z+=(z-c[1])*f}X=Math.max(s>.01?.012:0,X)}}
+ o[0]=sg*X;o[1]=Y;o[2]=Z;return o}
+const segOf=(r,y)=>/ramienia|dłoni|przedram/.test(r.pl)?'a':/uda|kolana|goleni|stopy/.test(r.pl)?'l':y>6.2?'h':'t';
+function volumes(k){const B=batch.skora,P=B.P0||B.at.position.array,V={h:0,t:0,a:0,l:0},n=P.length/3,Q=k?new Float32Array(P.length):P,o=[0,0,0];if(k)for(const r of B.L){let a=1e9,b=0;for(let i=r.at;i<r.at+r.i;i++){a=Math.min(a,B.I[i]);b=Math.max(b,B.I[i])}for(let i=a;i<=b;i++){shape(P[i*3],P[i*3+1],P[i*3+2],r,k,o);Q.set(o,i*3)}}
+ for(const r of B.L){if(r.pl=='Paznokcie')continue;for(let i=r.at;i<r.at+r.i;i+=3){const a=B.I[i]*3,b=B.I[i+1]*3,c=B.I[i+2]*3,g=segOf(r,(P[a+1]+P[b+1]+P[c+1])/3),nx=((Q[b+1]-Q[a+1])*(Q[c+2]-Q[a+2])-(Q[b+2]-Q[a+2])*(Q[c+1]-Q[a+1]))/2;V[g]+=((Q[a]+Q[b]+Q[c])/3-(g=='a'?1.85:g=='l'?.95:0))*nx*(g=='h'||g=='t'?2:1)}}return V}
+const ATLAS_CM=170.9;
+function solve(d){ // z pomiarow do obwodow
+ const hs=d.h/ATLAS_CM,c=hs**3,V0=volumes(null),tot=d.w/(495/(d.f+450))/c,bone=.055*d.w,avg=(a,b)=>a!=null&&b!=null?(a+b)/2:a??b,am=avg(d.mla,d.mra),af=avg(d.fla,d.fra),lm=avg(d.mll,d.mrl),lf=avg(d.fll,d.frl),A0=V0.h+V0.t+2*V0.a+2*V0.l;
+ const T={a:am!=null&&af!=null?(am+af+.06*bone)/1.06/c:V0.a*tot/A0,l:lm!=null&&lf!=null?(lm+lf+.2*bone)/1.06/c:V0.l*tot/A0};T.t=tot-V0.h-2*T.a-2*T.l;
+ const k={t:1,a:1,l:1},cl=x=>Math.max(.82,Math.min(1.45,x));for(let i=0;i<7;i++){const V=volumes(k);for(const g of'tal')k[g]=cl(1+(k[g]-1)+(Math.sqrt(T[g]/V[g])-1)*.9)}return{...k,T,V:volumes(k),c}}
+function wear(k){ // przelicza siatki; null = atlas
+ if(sel.v)pick(null);if(move)startMove(null);K=k;JT.J=JT.J0.map(p=>[...p]);if(k){const dl=(k.t-1)*JT.J0[0][0],dx=(k.t-1)*.62*JT.J0[3][0]+(k.a-1)*.45;[0,1,2].forEach(i=>JT.J[i][0]+=dl);[3,4].forEach(i=>JT.J[i][0]+=dx)}JT.J.forEach((p,i)=>G.uJ.value[i].set(...p));
+ const o=[0,0,0];for(const kk in batch){const B=batch[kk],A=B.at.position.array;if(!k&&!B.P0)continue;B.P0??=A.slice();if(B.at.aQ===B.at.position){B.at.aQ=new THREE.BufferAttribute(B.P0,3);for(const m of B.m)m.geometry.setAttribute('aQ',B.at.aQ)}
+  if(!k)A.set(B.P0);else{let v=0;for(const r of B.L){for(let i=v;i<v+r.v;i++){shape(B.P0[i*3],B.P0[i*3+1],B.P0[i*3+2],r,k,o);A[i*3]=o[0];A[i*3+1]=o[1];A[i*3+2]=o[2]}v+=r.v}}B.at.position.needsUpdate=true;
+  let v=0;for(const r of B.L){const l=[9,9,9],u=[-9,-9,-9];for(let i=v*3;i<(v+r.v)*3;i++){const c=i%3;if(A[i]<l[c])l[c]=A[i];if(A[i]>u[c])u[c]=A[i]}v+=r.v;for(const a of byId[r.id]){a.c.set((l[0]+u[0])/2*(a.mir?-1:1),(l[1]+u[1])/2,(l[2]+u[2])/2);a.R=Math.hypot(u[0]-l[0],u[1]-l[1],u[2]-l[2])/2}}}
+ showDots(dots);apply()}
+const dotR=p=>({k:'skora',pl:'',arm:p[1]>-2.6&&Math.abs(p[0])>JT.J0[3][0]+(JT.J0[3][1]-p[1])*JT.ad[0]/-JT.ad[1]-.6});
+const onMe=p=>K?shape(p[0],p[1],p[2],dotR(p),K,[0,0,0]):p;
+const offMe=p=>{if(!K)return p;let q=[...p];for(let i=0;i<8;i++){const s=onMe(q);q=q.map((v,j)=>v+(p[j]-s[j])*.9)}return q};
+const FIELDS=[['h','Wzrost, cm',120,220],['w','Waga, kg',35,220],['f','Tkanka tłuszczowa, %',3,60],['','Mięśnie, kg'],['mla','Lewa ręka',.5,12],['mra','Prawa ręka',.5,12],['mt','Tułów',8,70],['mll','Lewa noga',2,30],['mrl','Prawa noga',2,30],['','Tłuszcz, kg'],['fla','Lewa ręka',0,15],['fra','Prawa ręka',0,15],['ft','Tułów',0,80],['fll','Lewa noga',0,30],['frl','Prawa noga',0,30]];
+let me=null;try{me=JSON.parse(localStorage.getItem('czlowiek-ja'))}catch{}
+const okMe=d=>{if(!d||typeof d!='object')return null;const o={};for(const[k,n,a,b]of FIELDS){if(!k)continue;const v=typeof d[k]=='number'?d[k]:parseFloat(String(d[k]??'').replace(',','.'));if(isNaN(v)){if('hwf'.includes(k))return null;continue}if(v<a||v>b)return null;o[k]=v}if(typeof d.d=='string')o.d=d.d.slice(0,10);return o};
+me=okMe(me);
+for(const[k,n]of FIELDS){if(!k){$('mf').append(Object.assign(document.createElement('h2'),{textContent:n}));continue}const l=document.createElement('label'),i=document.createElement('input');i.id='m-'+k;i.inputMode='decimal';l.append(n,i);$('mf').append(l)}
+const pct=x=>(x>=1?'+':'−')+Math.round(Math.abs(x-1)*100)+'%',pl1=x=>x.toLocaleString('pl-PL',{maximumFractionDigits:1});
+function mePanel(){$('ja').setAttribute('aria-pressed',!K);$('jb').setAttribute('aria-pressed',!!K);$('jt').textContent=!me?'Wpisz pomiary, a model przyjmie Twoje proporcje.':K?`${pl1(me.h)} cm · ${pl1(me.w)} kg · tłuszcz ${pl1(me.f)}%. Obwód przy tym samym wzroście wobec atlasu: ręce ${pct(K.a)}, tułów ${pct(K.t)}, nogi ${pct(K.l)}.`:'Atlas: 171 cm, ok. 64 kg. Dotknij „Ja”, żeby zobaczyć swoje proporcje.'}
+const toMe=()=>{if(!me)return meForm();wear(solve(me));mePanel();try{localStorage.setItem('czlowiek-ja-widok','1')}catch{}};
+$('jb').onclick=toMe;$('ja').onclick=()=>{if(K)wear(null);mePanel();try{localStorage.removeItem('czlowiek-ja-widok')}catch{}};
+function meForm(){$('me').hidden=false;$('mmsg').textContent='';for(const[k]of FIELDS)if(k)$('m-'+k).value=me?.[k]!=null?String(me[k]).replace('.',','):''}
+$('jd').onclick=meForm;$('mclose').onclick=()=>{$('me').hidden=true};
+const setMe=d=>{const o=okMe(d);if(!o){$('mmsg').textContent='Sprawdź liczby. Wzrost, waga i procent tłuszczu są potrzebne.';return}me=o;try{localStorage.setItem('czlowiek-ja',JSON.stringify(me))}catch{}$('me').hidden=true;toMe()};
+$('mok').onclick=()=>{const d={};for(const[k]of FIELDS)if(k)d[k]=$('m-'+k).value;setMe(d)};
+$('mimp').onclick=()=>$('mfile').click();$('mfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{setMe(JSON.parse(await f.text()))}catch{$('mmsg').textContent='Nie udało się odczytać tego pliku.'}};
+$('mexp').onclick=()=>{if(me)down(new Blob([JSON.stringify(me,null,1)],{type:'application/json'}),'moja-sylwetka.json')};
+$('mdel').onclick=()=>{me=null;try{localStorage.removeItem('czlowiek-ja');localStorage.removeItem('czlowiek-ja-widok')}catch{}if(K)wear(null);meForm();mePanel();$('mmsg').textContent='Dane usunięte.'};
+// Drogi nerwow i pola czucia
+const band=(p,a,b,s=11)=>{let v=0;for(const o of[-360,0,360])v=Math.max(v,ss(a-s,a+s,p+o)*(1-ss(b-s,b+s,p+o)));return v},yr=(y,hi,lo,s=.22)=>ss(lo-s,lo+s,y)*(1-ss(hi-s,hi+s,y));
+const blob=(p,x,y,rx,ry)=>p.nz>.1?1-ss(.75,1.15,Math.hypot((p.s-x)/rx,(p.y-y)/ry)):0;
+const NERV=[ // nazwa, struktury, pole, widok, opis
+ ['Udowy',/^Nerw udowy$|nerwu udowego$|udowo‑goleniow/,p=>Math.max(band(p.f,-78,28)*yr(p.y,-1.2,p.K-.2),band(p.f,-140,-18)*yr(p.y,p.K-.2,-7.9)),[.15,.05,1],[.9,-3.6,0],8.6,'L2–L4. Przód uda i wewnętrzna strona goleni. Prostuje kolano i pomaga zginać biodro.'],
+ ['Skórny boczny uda',/^Nerw skórny boczny uda/,p=>band(p.f,32,118)*yr(p.y,-.6,p.K+.4),[.85,.05,.7],[1,-1.8,0],5,'L2–L3. Tylko czucie: boczna strona uda.'],
+ ['Zasłonowy',/zasłonow/,p=>band(p.f,-132,-80)*yr(p.y,-1.7,p.K+.5),[.75,-.02,1],[-.25,-2,0],5,'L2–L4. Fragment wewnętrznej strony uda. Zasila przywodziciele.'],
+ ['Biodrowo‑pachwinowy',/^Nerw biodrowo‑pachwinowy/,p=>blob(p,.52,-.42,.36,.55),[.15,.05,1],[.4,-.2,.3],3,'L1. Pachwina i mały fragment górnej, wewnętrznej części uda.'],
+ ['Biodrowo‑podbrzuszny',/^Nerw biodrowo‑podbrzuszny/,p=>Math.max(blob(p,.35,.5,.95,.42),p.s>1.1&&p.nz<.55?yr(p.y,1.15,.35)*band(Math.atan2(p.s,p.z+.1)*57.3,75,115):0),[.3,.05,1],[.5,.5,.3],3.2,'Th12–L1. Skóra nad kością łonową i fragment boku biodra.'],
+ ['Płciowo‑udowy',/płciowo‑udow/,p=>blob(p,.95,-.68,.36,.45),[.15,.05,1],[.6,-.4,.3],3.2,'L1–L2. Małe pole tuż pod środkiem więzadła pachwinowego.'],
+ ['Skórny tylny uda',/^Nerw skórny tylny uda/,p=>band(p.f,128,236)*yr(p.y,-.9,p.K-.8),[.15,.05,-1],[.9,-2.4,0],6.5,'S1–S3. Tylko czucie: tył uda i dołu podkolanowego.'],
+ ['Kulszowy',/kulszow|piszczelow|strzałkow|łydk|podeszwow|grzbietu stopy|palców i stopy|łącząca strzałkowa/,p=>p.y<p.K-.3?(p.y<-7.9?1-band(p.f,-120,-60)*(p.ny>-.3?1:0):band(p.f,-8,212)*yr(p.y,p.K-.5,-8.4)):0,[.75,.05,-.7],[.9,-4.4,0],9.4,'L4–S3. Gałęzie dają czucie w bocznej i tylnej części goleni oraz na stopie. Zasila tył uda, łydkę i stopę.'],
+ ['Strzałkowy',/strzałkow|grzbietu stopy/,p=>Math.max(band(p.f,2,100)*yr(p.y,p.K-.6,-8),p.y<-7.7&&p.ny>.15&&p.z>p.az?1:0),[.8,.15,.8],[1,-6.2,.2],5.4,'L4–S2. Boczna strona goleni i grzbiet stopy. Unosi stopę.'],
+ ['Piszczelowy',/^Nerw piszczelowy|podeszwow/,p=>p.y<-8&&p.ny<-.35?1:0,[.35,-.75,-1],[.95,-6.6,0],5.6,'L4–S3. Podeszwa stopy. Zasila łydkę i stawanie na palcach.'],
+ ['Łydkowy',/^Nerw łydkowy|skórny przyśrodkowy łydki|łącząca strzałkowa/,p=>Math.max(band(p.f,108,205)*yr(p.y,-5.7,-8.1),p.y<-7.9&&p.ny>-.4&&p.s>1.25?.9:0),[.7,.05,-1],[.95,-6.3,0],5,'S1–S2. Tylko czucie: tylno‑boczna dolna część goleni i boczny brzeg stopy.'],
+ ['Pachowy',/pachow|skórny boczny górny ramienia/,p=>p.arm?ss(.4,.7,p.ax)*(1-ss(1.35,1.7,p.ax))*ss(.25,.5,-p.md):0,[1,.1,.15],[2,4.4,0],3.2,'C5–C6. Mała plama z boku barku. Zasila mięsień naramienny.'],
+ ['Mięśniowo‑skórny',/mięśniowo‑skórn|skórny boczny przedramienia/,p=>p.arm&&p.e>.1&&p.e<p.wl?ss(-.02,.14,-p.mf)*(p.nz>-.45?1:.35):0,[.6,.05,1],[2.3,2.3,0],5,'C5–C7. Boczna strona przedramienia. Zgina łokieć.'],
+ ['Promieniowy',/promieniow/,p=>p.arm?(p.e>p.wl-.25?(p.nz<-.05&&p.mf<p.m4&&p.e<p.wl+1.35?1:0):p.nz<-.55&&p.ax>.9?.9:0):0,[.5,.05,-1],[2.4,1.7,0],6.4,'C5–Th1. Tył ramienia i przedramienia, grzbiet dłoni po stronie kciuka. Prostuje nadgarstek.'],
+ ['Pośrodkowy',/pośrodkow/,p=>p.arm&&p.e>p.wl&&p.mf<p.m4?(p.nz>-.05?1:p.e>p.wl+1.45?.9:0):0,[.25,.05,1],[2.5,1.2,0],6,'C5–Th1. Dłoń po stronie kciuka: kciuk, palec wskazujący, środkowy i pół serdecznego. Przechodzi przez kanał nadgarstka.'],
+ ['Łokciowy',/łokciowy|łokciowego/,p=>p.arm&&p.e>p.wl-.1&&p.mf>p.m4?1:0,[.1,.05,1],[2.5,1.2,0],6,'C8–Th1. Mały palec i pół serdecznego, z obu stron dłoni.']];
+let nerve=null;const NOTN=/nerwu płciowo|płciowo‑udow|sromow/;
+function tint(kind,fn){const B=batch[kind],T=B.at.aT.array;B.T0??=T.slice();if(!fn)T.set(B.T0);else{const P=B.P0||B.at.position.array,N=B.at.normal.array;let v=0;for(const r of B.L){for(let i=v;i<v+r.v;i++)T[i]=fn(P[i*3],P[i*3+1],P[i*3+2],N[i*4]/127,N[i*4+1]/127,N[i*4+2]/127,r)*255;v+=r.v}}B.at.aT.needsUpdate=true}
+function pickNerve(i){nerve=i;const n=i==null?null:NERV[i];
+ if(!n){for(const k of['skora','stroj','nerw'])if(batch[k].T0)tint(k);filter=null;return}
+ const J=JT.J0,p={K:J[1][1],wl:JT.wl,m4:JT.m4,az:J[2][2]},hit=r=>r.k=='nerw'&&n[1].test(r.pl)&&(n[0]!='Udowy'||!NOTN.test(r.pl));
+ tint('nerw',(x,y,z,a,b,c,r)=>hit(r)?1:0);
+ const fn=(x,y,z,nx,ny,nz,r)=>{const s=Math.abs(x);p.s=s;p.y=y;p.z=z;p.ny=ny;p.nz=nz;p.arm=r.arm??false;if(r.pl=='Paznokcie')p.arm=y>-5;const c=legAxis(y);p.f=Math.atan2(s-c[0],z-c[1])*57.2958;p.ax=(s-J[3][0])*JT.ad[0]+(y-J[3][1])*JT.ad[1];p.md=(s-J[3][0])*JT.ad[1]-(y-J[3][1])*JT.ad[0];p.e=(s-J[4][0])*JT.fd[0]+(y-J[4][1])*JT.fd[1];p.mf=medF(s,y);if(p.arm&&!/achow|kórny$|romieniowy|ośrodkowy|okciowy/.test(n[0]))return 0;return n[2](p)};
+ tint('skora',fn);tint('stroj',(...a)=>a[6].pl=='Spodenki'?fn(...a):0);
+ filter=r=>r.k=='skora'||r.k=='stroj'||r.k=='kosc'||r.k=='chrzastka'||hit(r)||r.pl=='Rdzeń kręgowy'||r.pl=='Ogon koński';hidden.clear();off.clear();iso=false;if(sel.v)pick(null);else apply();
+ const o=[...n[4]];if(K){const q=onMe(o);o[0]=q[0]}o[1]-=n[5]*.09;go(n[3],o,n[5]*1.02);$('nt').textContent=n[6]+' Turkus: orientacyjne pole czucia, u ludzi bywa różne.';for(const b of $('nv').children)b.setAttribute('aria-pressed',b.textContent==n[0])}
+NERV.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n[0];b.onclick=()=>pickNerve(i);$('nv').append(b)});
+const setSys=(i,fly)=>{if(nerve!=null){tab('w')}sysI=i;filter=SYS[i][1];stage=SYS[i][2];hidden.clear();if(sel.v)pick(null);else apply();if(fly&&SYS[i][3])view(VIEWS.findIndex(v=>v[0]==SYS[i][3]))};
 $('st').oninput=e=>{stage=+e.target.value;hidden.clear();if(filter&&!(sysI==1&&stage>0&&stage<3)){filter=null;sysI=0}if(sel.v&&!shown(sel.v))pick(null);apply()};
 $('xr').oninput=e=>{xray=e.target.value/100;apply()};
 const EXT={x:[-3.2,3.2],y:[-8.7,8.7],z:[-1.6,1.9]};
@@ -426,6 +513,7 @@ $('cp').oninput=setCut;$('ax').onclick=e=>{const a=e.target.dataset.a;if(a==null
 $('tab').onclick=e=>{const t=e.target.dataset.t;if(t)tab(t)};
 function tab(t){curTab=t;marks.visible=t=='b';clearLab();for(const b of $('tab').children){b.setAttribute('aria-pressed',b.dataset.t==t);$('t'+b.dataset.t).hidden=b.dataset.t!=t}
  const was=lens;lens=t=='l';if(lens&&was!=lens){if(!filter&&stage>1){stage=1}lensPos();apply()}else if(was){lensPos();apply()}
+ if(t!='n'&&nerve!=null){pickNerve(null);sysI=0;stage=1;apply()}if(t=='n'){if(move)startMove(null);xray=0;$('xr').value=0;cut='';explode=0;G.uEx.value=0;$('ex').value=0;pickNerve(nerve??0)}if(t=='j'){stage=0;filter=null;sysI=0;if(move)startMove(null);apply();mePanel()}
  if(t=='m'&&!move)startMove('Bieg');if(t=='b')painMode();else if(paint)setPen(false);size()}
 $('iso').onclick=()=>{iso=!iso;apply()};$('hide').onclick=()=>{hidden.add(sel.v);pick(null)};$('shut').onclick=()=>pick(null);
 $('twin').onclick=()=>{const p=sel.p.clone(),t=sel.v.twin;p.x*=-1;pick(t,t.r==sel.v.r||t.mir!=sel.v.mir?p:null);sel.p=near(t);go(cam.position.clone().sub(ctl.target).multiply(new THREE.Vector3(-1,1,1)).toArray(),[-ctl.target.x,ctl.target.y,ctl.target.z],cam.position.distanceTo(ctl.target)/1.75/(innerWidth/innerHeight<.8?1.32:1))};
@@ -445,8 +533,8 @@ function show(a){const r=a.r;off.delete(r.k);hidden.delete(a);if(filter&&!filter
  const w=a.mir?-1:1;go(a.c.z<-.25?[.3*w,.05,-1]:[a.side?.35*w:.2,.05,1],Math.abs(a.R)>3?a.c.toArray():sel.p.toArray(),Math.max(1.1,Math.min(16,a.R*2)))}
 $('q').oninput=groups;
 size();marks.visible=false;tab('w');
-try{await load();groups();apply();view(0,true);draw();$('load').remove();
- window.P3={tab,startMove,setPose,tap,lensPos,LN,putLabels,dab,setPen,book,get dots(){return dots},labelsOn(){labels=true},poseAt(n,t){startMove(n);playing=false;pt=t;setPose();draw();return ren.info.render.triangles},boom(v){explode=v;G.uEx.value=v;apply();draw()},insts,sel,ren,scene,cam,ctl,draw,go,step,pick,show,apply,view,setSys,find:n=>insts.find(a=>a.r.pl==n),snap(i,o={}){if(o.sys!=null)setSys(o.sys);if(o.stage!=null){filter=null;sysI=0;stage=o.stage}if(o.x!=null)xray=o.x;apply();view(i);fly.t0=-1e9;step();ctl.update();draw();return ren.info.render.triangles},cutTo(a,v,d){cut=a;$('cp').value=v;apply();setCut();if(d){go(...d);fly.t0=-1e9;step();ctl.update()}draw()}};
+try{await load();groups();apply();view(0,true);try{if(me&&localStorage.getItem('czlowiek-ja-widok'))wear(solve(me))}catch(e){console.error(e)}draw();$('load').remove();
+ window.P3={land(){fly.t0=-1e9;step();ctl.update();TM.value=.3;draw()},solve,wear,setMe,pickNerve,volumes,get K(){return K},tab,startMove,setPose,tap,lensPos,LN,putLabels,dab,setPen,book,get dots(){return dots},labelsOn(){labels=true},poseAt(n,t){startMove(n);playing=false;pt=t;setPose();draw();return ren.info.render.triangles},boom(v){explode=v;G.uEx.value=v;apply();draw()},insts,sel,ren,scene,cam,ctl,draw,go,step,pick,show,apply,view,setSys,find:n=>insts.find(a=>a.r.pl==n),snap(i,o={}){if(o.sys!=null)setSys(o.sys);if(o.stage!=null){filter=null;sysI=0;stage=o.stage}if(o.x!=null)xray=o.x;apply();view(i);fly.t0=-1e9;step();ctl.update();draw();return ren.info.render.triangles},cutTo(a,v,d){cut=a;$('cp').value=v;apply();setCut();if(d){go(...d);fly.t0=-1e9;step();ctl.update()}draw()}};
  if(!location.hash.includes('stop'))requestAnimationFrame(loop)}
 catch(e){console.error(e);$('lt').textContent='Nie udało się wczytać modelu. Sprawdź internet i odśwież stronę.';$('pr')?.remove()}
 </script>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mój bieg</title>
+<meta name="description" content="Analiza nagrania biegu w telefonie: szkielet, kąty, kadencja, opis objawów i podsumowanie dla fizjoterapeuty.">
+<meta name="theme-color" content="#1b2326">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--ink:#f1efe9;--mut:#aab4b3;--pan:#222c2f;--line:#3b484b;--acc:#ffd166;--a:#5cc8ff;--b:#ff9f5a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;max-width:620px;background:#1b2326;color:var(--ink);font:16px/1.5 system-ui,Roboto,sans-serif;padding:calc(14px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom));overflow-x:clip}
+h1{font-size:26px;line-height:1.1;margin:0 0 6px}h2{font-size:20px;line-height:1.2;margin:30px 0 8px}h3{font-size:16px;margin:16px 0 6px}p{margin:6px 0 10px}small,.mut{color:var(--mut);font-size:14px}
+button,input,textarea,select{font:inherit;color:inherit}a{color:var(--acc)}
+button,.btn{min-height:46px;border:1px solid var(--line);background:var(--pan);border-radius:12px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+button[aria-pressed=true],.main{background:var(--acc);color:#221a00;border-color:var(--acc)}button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:8px;margin:8px 0}.row>*{flex:1}.chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 12px}.chips button{border-radius:99px;font-size:15px;padding:0 13px;min-height:44px}
+#stage{position:relative;background:#000;border-radius:14px;overflow:hidden;margin-top:10px}#stage video{display:block;width:100%;max-height:68vh;object-fit:contain}#stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc);display:block}progress{width:100%;accent-color:var(--acc)}
+textarea{width:100%;background:#182023;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:84px}
+.m{display:grid;grid-template-columns:1fr auto;gap:2px 12px;border-top:1px solid var(--line);padding:10px 0}.m b{font-size:20px;white-space:nowrap;text-align:right}.m small{grid-column:1/-1}
+svg{display:block;width:100%}.fig{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fig figure{margin:0;background:#182023;border-radius:12px;padding:8px;text-align:center;font-size:14px}.fig svg{height:220px}
+label.c{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--line)}label.c input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc)}
+.box{border-radius:14px;padding:12px 14px;margin:12px 0;background:var(--pan)}.red{background:#7c1f1a}.amb{background:#6b4a0c}.box p{margin:4px 0}
+.e{border-top:1px solid var(--line);padding:10px 0}[hidden]{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px 6px;border-top:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
+</style>
+</head>
+<body>
+<h1>Mój bieg</h1>
+<p>Nagranie z boku zamienia się w szkielet, kąty i kadencję. Do tego opis objawów i podsumowanie na wizytę. Film nie opuszcza telefonu.</p>
+<div class="row"><label class="btn main">Nagraj<input id="rec" type="file" accept="video/*" capture="environment" hidden></label><label class="btn">Wybierz film<input id="pick" type="file" accept="video/*" hidden></label></div>
+<details id="tips" open><summary>Jak nagrać, żeby wynik miał sens</summary><p>Telefon ustaw dokładnie z boku, na wysokości bioder, nieruchomo. Cała sylwetka ze stopami ma być w kadrze. Zwykłe tempo, nie slow motion, 10–15 sekund równego biegu, dobre światło, dopasowane ubranie. Najlepiej na bieżni. Nie biegaj przez ból tylko po to, żeby coś nagrać.</p></details>
+<div id="stage" hidden><video id="v" playsinline muted loop></video><canvas id="o"></canvas></div>
+<div id="ctl" hidden>
+ <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Pozycja filmu">
+ <div class="chips" id="rate"><button id="pp">Odtwórz</button></div>
+ <button id="go" class="main" style="width:100%">Analizuj 10 sekund od tego miejsca</button>
+</div>
+<div id="prog" hidden><p id="pt" role="status"></p><progress id="pb" max="1" value="0"></progress><button id="stop">Przerwij</button></div>
+<p id="err" role="alert"></p>
+<section id="res" hidden>
+ <h2>Wynik</h2><div id="qual"></div>
+ <div class="chips" id="side" role="group" aria-label="Analizowana noga"><button data-s="0">Lewa noga</button><button data-s="1">Prawa noga</button></div>
+ <div id="mets"></div>
+ <h3>Średni cykl biegu</h3><div id="chart"></div><small><span style="color:var(--a)">●</span> zgięcie kolana &nbsp; <span style="color:var(--b)">●</span> udo względem pionu. Od lądowania do lądowania tej samej nogi.</small>
+ <div class="fig" id="figs" style="margin-top:12px"></div>
+ <button id="keep" style="width:100%;margin-top:12px">Zapisz wynik do porównań</button>
+</section>
+<section id="hist" hidden><h2>Porównanie nagrań</h2><div id="cmp"></div></section>
+<section>
+ <h2>Objawy</h2><p class="mut">Możesz wypełnić też bez nagrania.</p>
+ <h3 id="l1">Gdzie boli?</h3><div class="chips" id="reg" role="group" aria-labelledby="l1"></div>
+ <h3 id="l2">Strona</h3><div class="chips" id="sid" role="group" aria-labelledby="l2"></div>
+ <h3 id="l3">Kiedy boli?</h3><div class="chips" id="whn" role="group" aria-labelledby="l3"></div>
+ <h3 id="l4">Od jak dawna?</h3><div class="chips" id="how" role="group" aria-labelledby="l4"></div>
+ <label for="pain"><h3>Siła bólu: <span id="pn">0/10</span></h3></label><input id="pain" type="range" min="0" max="10" value="0">
+ <label for="txt"><h3>Własnymi słowami</h3></label><textarea id="txt" placeholder="Np. ciągnie po wewnętrznej stronie po 5 km, przestaje po godzinie"></textarea>
+ <h3>Czy dotyczy Cię coś z tej listy?</h3><div id="flags"></div>
+ <button id="sum" class="main" style="width:100%;margin-top:12px">Podsumuj</button>
+</section>
+<section id="out" hidden><h2>Podsumowanie</h2><div id="adv"></div>
+ <label class="c" id="dl" hidden><input id="dd" type="checkbox"><span>Dołącz do raportu ostatnie wpisy z dziennika bólu</span></label>
+ <div class="row"><button id="rep">Zapisz raport</button><button id="diary">Dodaj do dziennika bólu</button></div><p id="msg" role="status"></p>
+</section>
+<footer style="border-top:1px solid var(--line);margin-top:30px;padding-top:12px"><p class="mut">Ta apka nie stawia diagnozy. Ból w tym samym miejscu może mieć wiele przyczyn, a rozróżnia je badanie, czasem obrazowe. Kąty liczone z jednego filmu mają błąd rzędu kilku stopni, czasem ok. 10, w jednym z badań tej metody typowo 3–9° (<a href="https://doi.org/10.1007/s11332-023-01075-7">Bini i in., 2023</a>), więc porównuj swoje nagrania ze sobą, a nie z cudzymi.</p>
+<p class="mut">Ostrzeżenia przygotowane na podstawie: <a href="https://www.nhs.uk/symptoms/hip-pain/">NHS, ból biodra</a>, <a href="https://www.nhs.uk/symptoms/testicle-pain">NHS, ból jądra</a>, <a href="https://www.nhs.uk/conditions/hernia/">NHS, przepuklina</a>, <a href="https://www.mayoclinic.org/diseases-conditions/stress-fractures/symptoms-causes/syc-20354057">Mayo Clinic, złamania przeciążeniowe</a>. Rozpoznawanie sylwetki: MediaPipe, Google, licencja Apache 2.0.</p>
+<p><a href="../czlowiek/">Człowiek 3D i dziennik bólu</a></p></footer>
+<script type="module">
+const $=i=>document.getElementById(i),v=$('v'),o=$('o'),deg=57.2958;
+const E=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e},esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=(x,d=0)=>x.toLocaleString('pl-PL',{maximumFractionDigits:d,minimumFractionDigits:d}).replace(/^-0$/,'0').replace('-','−');
+let url=null,F=[],R=null,side=0,abort=false,model=null;
+function open_(f){if(!f)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);F=[];R=null;$('res').hidden=true;$('err').textContent='';v.src=url;v.load();$('stage').hidden=$('ctl').hidden=false;$('tips').open=false;$('pp').textContent='Odtwórz'}
+for(const i of['rec','pick'])$(i).onchange=e=>{open_(e.target.files[0]);e.target.value=''};
+v.onerror=()=>{if(url)$('err').textContent='Telefon nie potrafi odtworzyć tego filmu. Spróbuj nagrać w formacie MP4 (H.264).'};
+v.onloadedmetadata=()=>{o.width=v.videoWidth;o.height=v.videoHeight;v.currentTime=.01};
+for(const[r,n]of[[1,'1×'],[.5,'0,5×'],[.25,'0,25×']]){const b=E('button',n);b.setAttribute('aria-pressed',r==1);b.onclick=()=>{v.playbackRate=r;for(const x of $('rate').children)if(x!=$('pp'))x.setAttribute('aria-pressed',x==b)};$('rate').append(b)}
+$('pp').onclick=()=>{v.paused?v.play():v.pause()};v.onplay=v.onpause=()=>{$('pp').textContent=v.paused?'Odtwórz':'Pauza'};
+$('seek').oninput=e=>{v.pause();v.currentTime=e.target.value/1000*v.duration};
+function loop(){requestAnimationFrame(loop);if($('stage').hidden||!v.duration)return;if(document.activeElement!=$('seek')||!v.paused)$('seek').value=v.currentTime/v.duration*1000;overlay()}
+// ---- szkielet
+const BONES=[[11,12],[23,24],[11,23],[12,24],[23,25],[25,27],[27,29],[29,31],[27,31],[24,26],[26,28],[28,30],[30,32],[28,32],[11,13],[13,15],[12,14],[14,16]];
+function near(t){let b=null;for(const f of F)if(f.p&&(!b||Math.abs(f.t-t)<Math.abs(b.t-t)))b=f;return b&&Math.abs(b.t-t)<.07?b:null}
+function overlay(){const c=o.getContext('2d');c.clearRect(0,0,o.width,o.height);const f=near(v.currentTime);if(!f)return;const w=o.width,h=o.height,u=Math.max(w,h)/320;c.lineCap='round';
+ for(const pass of[1,0])for(const[a,b]of BONES){const n=(a%2?0:1)==side&&(b%2?0:1)==side;if(n==!!pass)continue;const A=f.p[a],B=f.p[b];if(A.v<.3||B.v<.3)continue;c.strokeStyle=n?'#5cc8ff':'#ffffff77';c.lineWidth=(n?3:1.8)*u;c.beginPath();c.moveTo(A.x*w,A.y*h);c.lineTo(B.x*w,B.y*h);c.stroke()}
+ if(R){const a=ang(f,side),k=f.p[25+side];c.font=`600 ${9*u}px system-ui`;c.lineWidth=2.5*u;c.strokeStyle='#000b';c.fillStyle='#ffd166';for(const[t,p]of[['kolano '+num(a.k)+'°',k],['udo '+num(a.th)+'°',f.p[23+side]]]){const x=Math.min(w-70*u,p.x*w+8*u),y=p.y*h;c.strokeText(t,x,y);c.fillText(t,x,y)}}}
+// ---- rozpoznawanie
+async function load(){if(model)return model;$('pt').textContent='Wczytuję rozpoznawanie sylwetki (15 MB, tylko za pierwszym razem)…';const{PoseLandmarker}=await import('./lib/vision_bundle.mjs'),b=u=>new URL('./lib/'+u,location.href).href,fs={wasmLoaderPath:b('vision_wasm_internal.js'),wasmBinaryPath:b('vision_wasm_internal.wasm')},mk=d=>PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:b('pose.task'),delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minTrackingConfidence:.5});
+ try{model=await mk('GPU')}catch(e){console.warn(e);model=await mk('CPU')}return model}
+const seekTo=t=>new Promise((ok,no)=>{const e=setTimeout(()=>{v.removeEventListener('seeked',d);no(Error('seek'))},6000),d=()=>{clearTimeout(e);ok()};v.addEventListener('seeked',d,{once:true});v.currentTime=t});
+let ts=0;
+$('go').onclick=async()=>{v.pause();const t0=Math.min(v.currentTime,Math.max(0,v.duration-3)),t1=Math.min(v.duration-.03,t0+10);if(t1-t0<2.5){$('err').textContent='Film jest za krótki. Potrzebne są co najmniej 3 sekundy biegu.';return}
+ $('err').textContent='';$('prog').hidden=false;$('ctl').hidden=true;$('res').hidden=true;F=[];R=null;abort=false;
+ try{const m=await load(),c=document.createElement('canvas'),s=Math.min(1,720/Math.max(v.videoWidth,v.videoHeight));c.width=Math.round(v.videoWidth*s);c.height=Math.round(v.videoHeight*s);const x=c.getContext('2d',{willReadFrequently:true}),n=Math.floor((t1-t0)*30);ts+=1e5;const b=performance.now();
+  for(let i=0;i<=n&&!abort;i++){const t=t0+i/30;await seekTo(t);x.drawImage(v,0,0,c.width,c.height);const r=m.detectForVideo(c,Math.round(ts+i*1000/30)).landmarks[0];F.push({t,p:r?r.map(q=>({x:q.x,y:q.y,z:q.z,v:q.visibility??1})):null});$('pb').value=i/n;if(i%5==0){const l=(performance.now()-b)/(i+1)*(n-i)/1000;$('pt').textContent=i>8?`Analizuję klatki… jeszcze ok. ${Math.max(1,Math.round(l))} s`:'Analizuję klatki…'}}
+  ts+=n*40;if(!abort)finish()}catch(e){console.error(e);$('err').textContent=e.message=='seek'?'Nie udało się przewijać tego filmu. Spróbuj krótszego nagrania w MP4.':'Nie udało się uruchomić rozpoznawania. Sprawdź internet i spróbuj w aktualnym Chrome.'}
+ $('prog').hidden=true;$('ctl').hidden=false};
+$('stop').onclick=()=>{abort=true};
+// ---- liczenie
+let dir=1;const med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[s.length>>1]:NaN},mean=a=>a.reduce((x,y)=>x+y,0)/a.length,sd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))};
+const P=(f,i)=>[f.p[i].x*v.videoWidth,f.p[i].y*v.videoHeight];
+function ang(f,s){const H=P(f,23+s),K=P(f,25+s),A=P(f,27+s),S=[(P(f,11)[0]+P(f,12)[0])/2,(P(f,11)[1]+P(f,12)[1])/2],M=[(P(f,23)[0]+P(f,24)[0])/2,(P(f,23)[1]+P(f,24)[1])/2],a=Math.atan2(H[1]-K[1],H[0]-K[0]),b=Math.atan2(A[1]-K[1],A[0]-K[0]);let k=Math.abs(a-b)*deg;if(k>180)k=360-k;
+ const th=Math.atan2((K[0]-H[0])*dir,K[1]-H[1])*deg,sh=Math.atan2((A[0]-K[0])*dir,A[1]-K[1])*deg;return{k:180-k,th,sh,tr:Math.atan2((S[0]-M[0])*dir,M[1]-S[1])*deg,fx:(A[0]-M[0])*dir,ay:A[1],leg:Math.hypot(H[0]-K[0],H[1]-K[1])+Math.hypot(K[0]-A[0],K[1]-A[1])}}
+const smooth=(a,r=2)=>a.map((_,i)=>{const w=a.slice(Math.max(0,i-r),i+r+1).sort((x,y)=>x-y);return w[w.length>>1]}).map((x,i,b)=>i&&i<b.length-1?(b[i-1]+2*x+b[i+1])/4:x);
+function calc(s){const G=F.filter(f=>f.p);if(G.length<60)return null;dir=Math.sign(med(G.map(f=>(P(f,31)[0]-P(f,29)[0])+(P(f,32)[0]-P(f,30)[0]))))||1;
+ const vis=mean(G.map(f=>Math.min(f.p[23+s].v,f.p[25+s].v,f.p[27+s].v)>.6?1:0))*G.length/F.length,A=G.map(f=>ang(f,s)),T=G.map(f=>f.t),S={};for(const k of['k','th','sh','tr','fx','ay'])S[k]=smooth(A.map(a=>a[k]),1);const leg=med(A.map(a=>a.leg)),X=S.fx;
+ const pk=[];for(let i=2;i<X.length-2;i++){if(X[i]<X[i-1]||X[i]<X[i+1]||X[i]<X[i-2]||X[i]<X[i+2]||X[i]<leg*.12)continue;if(pk.length&&T[i]-T[pk.at(-1)]<.42){if(X[i]>X[pk.at(-1)])pk[pk.length-1]=i;continue}pk.push(i)}
+ const per=pk.slice(1).map((p,i)=>T[p]-T[pk[i]]),mp=med(per);if(pk.length<4||!(mp>.4&&mp<1.7))return{bad:true,vis};
+ const low=[...S.ay].sort((a,b)=>b-a)[Math.floor(S.ay.length*.04)],IC=pk.map(p=>{let i=p;while(i<X.length-1&&T[i]-T[p]<.16&&S.ay[i]<low-leg*.055)i++;return i});
+ const C=[];for(let j=0;j<IC.length-1;j++){const a=IC[j],b=IC[j+1],d=T[b]-T[a];if(Math.abs(d-mp)>mp*.22)continue;const at=(k,q)=>{const t=T[a]+q*d;let i=a;while(i<b-1&&T[i+1]<t)i++;const f=Math.min(1,Math.max(0,(t-T[i])/((T[i+1]-T[i])||1)));return S[k][i]+(S[k][i+1]-S[k][i])*f},cu=k=>Array.from({length:41},(_,q)=>at(k,q/40)),K=cu('k'),H=cu('th');C.push({K,H,kl:K[0],ks:Math.max(...K.slice(0,13)),kw:Math.max(...K.slice(13)),he:Math.min(...H),hf:Math.max(...H),sh:at('sh',0),ms:a+Math.round((b-a)*(K.slice(0,13).indexOf(Math.max(...K.slice(0,13)))/40)),ic:a})}
+ if(C.length<3)return{bad:true,vis};const M=k=>({m:mean(C.map(c=>c[k])),s:sd(C.map(c=>c[k]))}),pp=T.length?per.filter(d=>Math.abs(d-mp)<mp*.22):[];
+ return{vis,n:C.length,cad:120/mean(pp),lean:{m:mean(S.tr),s:sd(S.tr)},kl:M('kl'),ks:M('ks'),kw:M('kw'),he:M('he'),hf:M('hf'),sh:M('sh'),K:C[0].K.map((_,i)=>mean(C.map(c=>c.K[i]))),H:C[0].H.map((_,i)=>mean(C.map(c=>c.H[i]))),fi:G[C[C.length>>1].ic],fm:G[C[C.length>>1].ms]}}
+const MET=[['cad','Kadencja','kroków/min','Liczba kroków obu nóg na minutę.'],['lean','Pochylenie tułowia','°','Do przodu na plusie, średnio w całym nagraniu.'],['sh','Goleń przy lądowaniu','°','Na plusie stopa ląduje przed kolanem.'],['kl','Kolano przy lądowaniu','°','0° to wyprost.'],['ks','Kolano w podporze','°','Największe zgięcie, gdy noga niesie ciężar.'],['kw','Kolano w wymachu','°','Największe zgięcie, gdy noga leci do przodu.'],['he','Udo najdalej z tyłu','°','Względem pionu, na minusie za ciałem.'],['hf','Udo najwyżej z przodu','°','Względem pionu.']];
+const val=(R,k)=>k=='cad'?R.cad:R[k].m;
+function finish(){const G=F.filter(f=>f.p);if(G.length<60){$('err').textContent='Nie widać wyraźnie całej sylwetki. Nagraj z boku, z całymi nogami w kadrze.';return}side=mean(G.map(f=>f.p[23].z))<mean(G.map(f=>f.p[24].z))?0:1;show();$('res').hidden=false;$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function show(){R=calc(side);for(const b of $('side').children)b.setAttribute('aria-pressed',b.dataset.s==side);const Q=$('qual');Q.textContent='';for(const i of['mets','chart','figs'])$(i).textContent='';$('keep').hidden=!R||R.bad;
+ if(!R||R.bad){Q.append(E('p','Nie udało się znaleźć równych, powtarzalnych kroków tej nogi. Sprawdź drugą nogę albo nagraj dłuższy odcinek dokładnie z boku.'));R=null;return}
+ const g=R.vis>.85&&R.n>=6?'dobra':R.vis>.6&&R.n>=4?'średnia':'słaba';R.g=g;Q.append(E('p',`Jakość pomiaru: ${g}. Policzone pełne cykle: ${R.n}. Domyślnie wybrana jest noga bliżej kamery, bo druga bywa zasłonięta.`));if(R.cad<130||R.cad>220)Q.append(E('p','Kadencja wygląda nietypowo jak na bieg. Sprawdź, czy film nie jest w zwolnionym tempie.'));
+ for(const[k,n,u,d]of MET){const m=E('div',null,'m');m.append(E('span',n),E('b',num(val(R,k))+(u=='°'?'°':' '+u)),E('small',d+(k!='cad'?` Wahania między krokami: ±${num(R[k].s)}°.`:'')));$('mets').append(m)}
+ $('chart').innerHTML=chart(R);$('figs').innerHTML=figs(R)}
+function chart(R,ink='#aab4b3'){const W=360,H=170,Y=y=>H-22-(y+40)/170*(H-34),L=(a,c)=>`<polyline fill="none" stroke="${c}" stroke-width="3" points="${a.map((y,i)=>(34+i/40*(W-42)).toFixed(1)+','+Y(y).toFixed(1)).join(' ')}"/>`;return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Zgięcie kolana i kąt uda w cyklu">${[-30,0,30,60,90,120].map(y=>`<line x1="34" x2="${W-8}" y1="${Y(y)}" y2="${Y(y)}" stroke="${ink}" stroke-opacity="${y?.25:.7}"/><text x="28" y="${Y(y)+4}" font-size="12" text-anchor="end" fill="${ink}">${num(y)}°</text>`).join('')}<text x="34" y="${H-4}" font-size="12" fill="${ink}">lądowanie</text><text x="${W-8}" y="${H-4}" font-size="12" text-anchor="end" fill="${ink}">następne</text>${L(R.K,'#2f9fe0')}${L(R.H,'#f0842f')}</svg>`}
+function stick(f){const q=f.p.map(p=>[p.x*v.videoWidth,p.y*v.videoHeight]),I=[0,11,12,13,14,15,16,23,24,25,26,27,28,29,30,31,32],xs=I.map(i=>q[i][0]),ys=I.map(i=>q[i][1]),x0=Math.min(...xs),y0=Math.min(...ys),h=Math.max(...ys)-y0,w=Math.max(...xs)-x0,r=h*.055;
+ return`<svg viewBox="${x0-r*2} ${y0-r*2.4} ${w+r*4} ${h+r*4}">${[1,0].map(ps=>BONES.map(([a,b])=>{const n=(a%2?0:1)==side&&(b%2?0:1)==side;return n==!!ps?'':`<line x1="${q[a][0]}" y1="${q[a][1]}" x2="${q[b][0]}" y2="${q[b][1]}" stroke="${n?'#2f9fe0':'#8d9a9b'}" stroke-width="${h*(n?.022:.012)}" stroke-linecap="round"/>`}).join('')).join('')}<circle cx="${q[0][0]-dir*r*.4}" cy="${q[0][1]}" r="${r}" fill="#8d9a9b"/></svg>`}
+const figs=R=>`<figure>${stick(R.fi)}<figcaption>Lądowanie</figcaption></figure><figure>${stick(R.fm)}<figcaption>Noga niesie ciężar</figcaption></figure>`;
+$('side').onclick=e=>{if(e.target.dataset.s!=null){side=+e.target.dataset.s;show()}};
+// ---- porownania
+const KEY='bieg-wyniki';let H=[];try{H=JSON.parse(localStorage.getItem(KEY)||'[]').filter(x=>x&&!isNaN(new Date(x.d))&&MET.every(([k])=>isFinite(x[k])))}catch{}
+const dt=d=>new Date(d).toLocaleDateString('pl-PL',{day:'numeric',month:'short',year:'2-digit'}),store=(k,x)=>{try{localStorage.setItem(k,JSON.stringify(x));return true}catch{return false}};
+$('keep').onclick=()=>{H.push({d:new Date().toISOString(),s:side,g:R.g,...Object.fromEntries(MET.map(([k])=>[k,+val(R,k).toFixed(1)]))});store(KEY,H);$('keep').hidden=true;hist()};
+function hist(){$('hist').hidden=!H.length;const C=$('cmp');C.textContent='';if(!H.length)return;const L=H.slice(-3),t=E('table'),h=E('tr');h.append(E('th',''));L.forEach(x=>h.append(E('th',dt(x.d)+(x.s?' P':' L'))));t.append(h);for(const[k,n,u]of MET){const r=E('tr');r.append(E('td',n));L.forEach(x=>r.append(E('td',num(x[k])+(u=='°'?'°':''))));t.append(r)}C.append(t,E('p','L i P to noga z nagrania. Różnica do ok. 10 stopni może być błędem pomiaru, a nie zmianą w biegu. Porównuj tę samą nogę i podobne tempo.','mut'));const b=E('button','Usuń ostatni wynik');b.onclick=()=>{if(b.dataset.x){H.pop();store(KEY,H);hist()}else{b.dataset.x=1;b.textContent='Na pewno usunąć?'}};C.append(b)}
+// ---- objawy
+const SY={reg:[],sid:[],whn:[],how:[]},OPT={reg:['Pachwina','Biodro','Pośladek','Udo z przodu','Udo z tyłu','Kolano','Goleń','Łydka','Kostka / stopa','Dół pleców'],sid:['Lewa','Prawa','Obie','Środek'],whn:['Na początku biegu','Narasta w biegu','Po biegu','Następnego dnia rano','Przy chodzeniu','W spoczynku','W nocy'],how:['Kilka dni','1–2 tygodnie','Ponad 2 tygodnie','Ponad 3 miesiące']};
+for(const g in OPT)for(const n of OPT[g]){const b=E('button',n);b.setAttribute('aria-pressed',false);b.onclick=()=>{const on=SY[g].includes(n);SY[g]=g=='how'||g=='sid'?(on?[]:[n]):on?SY[g].filter(x=>x!=n):[...SY[g],n];for(const x of $(g).children)x.setAttribute('aria-pressed',SY[g].includes(x.textContent))};$(g).append(b)}
+$('pain').oninput=e=>$('pn').textContent=e.target.value+'/10';
+const FL=[[2,'Nie mogę stanąć na nodze albo chodzić'],[2,'Silny ból po upadku, skręceniu lub uderzeniu'],[2,'Nagły, silny ból jądra'],[2,'Uwypuklenie w pachwinie lub brzuchu i silny ból, wymioty albo zatrzymanie gazów i stolca'],[2,'Drętwienie krocza albo nowy problem z oddaniem lub trzymaniem moczu czy stolca'],[2,'Duszność albo ból w klatce piersiowej'],[1,'Łydka lub udo spuchnięte, ciepłe i bolesne po jednej stronie'],[1,'Gorączka, dreszcze albo gorący, spuchnięty staw'],[1,'Ból w jednym punkcie kości, który narasta przy bieganiu lub podskoku'],[1,'Drętwienie lub osłabienie nogi, które się utrzymuje'],[0,'Uwypuklenie w pachwinie, które pojawia się i znika, bez silnego bólu']];
+FL.forEach(([,n],i)=>{const l=E('label',null,'c'),c=E('input');c.type='checkbox';c.id='f'+i;l.append(c,E('span',n));$('flags').append(l)});
+function advice(){const on=FL.filter((_,i)=>$('f'+i).checked),top=on.filter(f=>f[0]==2),mid=on.filter(f=>f[0]==1).map(f=>f[1]);if(SY.whn.includes('W spoczynku')||SY.whn.includes('W nocy'))mid.push('Ból w spoczynku lub w nocy');const low=on.filter(f=>f[0]==0).map(f=>f[1]),long=/Ponad/.test(SY.how[0]||''),B=[];
+ if(top.length)B.push(['red','Jedź na SOR albo dzwoń pod 112',['Zaznaczone: '+top.map(f=>f[1].toLowerCase()).join('; ')+'.','Takie objawy wymagają pilnej oceny. Nie czekaj na raport i nie prowadź sam auta.']]);
+ if(mid.length)B.push(['amb','Skontaktuj się z lekarzem jak najszybciej',['Zaznaczone: '+mid.map(x=>x.toLowerCase()).join('; ')+'.','Do tego czasu nie biegaj. Gdy przychodnia jest zamknięta, działa nocna i świąteczna opieka zdrowotna.']]);
+ if(!top.length&&!mid.length)B.push(['',low.length||long||+$('pain').value>=5?'Umów wizytę u lekarza lub fizjoterapeuty':'Nie zaznaczyłeś objawów alarmowych',[...(low.length?['Uwypuklenie w pachwinie powinien obejrzeć lekarz.']:[]),long?'Ból trwa ponad 2 tygodnie, więc warto go zbadać.':'Jeśli ból wraca, narasta albo nie mija w ciągu 2 tygodni, umów wizytę.','Jeśli dojdzie coś z listy powyżej, nie czekaj.']]);
+ const q=['Co na podstawie badania jest najbardziej prawdopodobne, a co trzeba jeszcze wykluczyć?'];if(SY.reg.some(x=>/Pachwina|Biodro/.test(x)))q.push('Czy ból pochodzi ze stawu biodrowego, przywodzicieli, spojenia łonowego, czy z przepukliny? Jak to sprawdzić?');if(SY.whn.includes('Narasta w biegu'))q.push('Czy przy bólu narastającym w biegu trzeba wykluczyć przeciążenie kości?');if(SY.reg.includes('Dół pleców')||on.some(f=>/Drętwienie lub/.test(f[1])))q.push('Czy ból może promieniować od kręgosłupa?');q.push('Czy mogę teraz biegać, a jeśli tak, ile i przy jakim poziomie bólu przerwać?');if(R)q.push('Czy coś w moich kątach i kadencji ma znaczenie przy tych objawach?');return{B,q}}
+const sLine=()=>[SY.reg.join(', '),SY.sid.length?'strona: '+SY.sid[0].toLowerCase():'',SY.whn.length?'kiedy: '+SY.whn.join(', ').toLowerCase():'',SY.how.length?'od: '+SY.how[0].toLowerCase():'','siła '+$('pain').value+'/10'].filter(Boolean).join(' · ');
+let pains=[];try{pains=(JSON.parse(localStorage.getItem('czlowiek-bol'))||[]).filter(e=>e&&!isNaN(new Date(e.d))&&isFinite(e.v))}catch{}
+$('sum').onclick=()=>{const a=advice(),A=$('adv');A.textContent='';for(const[c,t,L]of a.B){const b=E('div',null,'box '+c);b.append(E('b',t));L.forEach(x=>b.append(E('p',x)));A.append(b)}A.append(E('h3','Twój opis'),E('p',sLine()));if($('txt').value.trim())A.append(E('p',$('txt').value.trim()));if(R)A.append(E('h3','Z nagrania'),E('p',MET.map(([k,n,u])=>n.toLowerCase()+' '+num(val(R,k))+(u=='°'?'°':' '+u)).join(', ')+'.'));A.append(E('h3','O co zapytać na wizycie'));const u=E('ul');a.q.forEach(x=>u.append(E('li',x)));A.append(u,E('p','To zestawienie Twoich obserwacji, nie diagnoza. Kąty z filmu nie mówią, dlaczego boli.','mut'));$('dl').hidden=!pains.length;$('out').hidden=false;$('msg').textContent='';$('diary').disabled=false;$('out').scrollIntoView()};
+$('diary').onclick=()=>{let L=[];try{L=JSON.parse(localStorage.getItem('czlowiek-bol'))||[]}catch{}L.push({id:crypto.randomUUID(),d:new Date().toISOString(),v:+$('pain').value,a:['Bieg'],o:[sLine(),$('txt').value.trim(),R?`Nagranie: kadencja ${num(R.cad)}, kolano w podporze ${num(R.ks.m)}°.`:''].filter(Boolean).join('\n'),p:[]});$('msg').textContent=store('czlowiek-bol',L)?'Dodano do dziennika bólu w Człowieku 3D.':'Nie udało się zapisać.';pains=L;$('diary').disabled=true};
+$('rep').onclick=()=>{const a=advice(),d=new Date(),day=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),P5=$('dd').checked?[...pains].sort((x,y)=>new Date(y.d)-new Date(x.d)).slice(0,8):[];
+ const html=`<!DOCTYPE html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bieg i objawy</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:20px auto;padding:0 16px;color:#111}h1{font-size:26px}h2{font-size:19px;margin-top:26px}table{border-collapse:collapse;width:100%}td{border-top:1px solid #ccc;padding:6px;vertical-align:top}td+td{text-align:right;white-space:nowrap}.fig{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:460px}figure{margin:0;text-align:center}svg{width:100%;max-height:230px}small{color:#555}@media print{button{display:none}}</style><h1>Bieg i objawy</h1><p>${esc(d.toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'}))}. Obserwacje własne pacjenta i orientacyjny pomiar z filmu. To nie jest diagnoza.</p><button onclick="print()">Drukuj lub zapisz jako PDF</button><h2>Objawy</h2><p>${esc(sLine())}</p><p>${esc($('txt').value.trim()).replace(/\n/g,'<br>')}</p>${a.B.map(([,t,L])=>`<p><b>${esc(t)}</b><br>${L.map(esc).join('<br>')}</p>`).join('')}${R?`<h2>Pomiar z filmu, ${side?'prawa':'lewa'} noga</h2><p>Jakość: ${R.g}, cykle: ${R.n}. Możliwy błąd kątów: kilka stopni, czasem ok. 10.</p><table>${MET.map(([k,n,u,x])=>`<tr><td>${n}<br><small>${x}</small></td><td>${num(val(R,k))}${u=='°'?'°':' '+u}</td></tr>`).join('')}</table>${chart(R,'#444')}<p><small>Niebieska: zgięcie kolana. Pomarańczowa: udo względem pionu.</small></p><div class="fig">${figs(R)}</div>`:''}<h2>Pytania na wizytę</h2><ul>${a.q.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>${P5.length?`<h2>Ostatnie wpisy z dziennika bólu</h2><table>${P5.map(e=>`<tr><td>${esc(dt(e.d))} ${esc((Array.isArray(e.a)?e.a:[]).join(', '))}<br><small>${esc([...new Set((Array.isArray(e.p)?e.p:[]).map(q=>q.r))].join(', '))} ${esc(e.o||'')}</small></td><td>${esc(e.v)}/10</td></tr>`).join('')}</table>`:''}</html>`;
+ const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));l.download=`raport-biegu-${day}.html`;l.click();$('msg').textContent='Raport zapisany w Pobranych. Nie ma w nim filmu ani Twojego zdjęcia, tylko szkielet.'};
+hist();loop();window.B={get R(){return R},calc,get F(){return F}};
+</script>
+</body>
+</html>
