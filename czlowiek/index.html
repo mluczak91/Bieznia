@@ -99,7 +99,16 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc);displa
 <p>Wpisz pomiary z wagi z analizą składu ciała albo wczytaj plik. Wystarczą trzy pierwsze pola, reszta dopasuje osobno ręce, tułów i nogi.</p><div id="mf"></div>
 <div class="rowb"><button id="mok" style="background:var(--acc);color:#221a00">Zapisz i pokaż</button></div><div class="rowb"><button id="mimp">Wczytaj plik</button><button id="mexp">Zapisz plik</button><button id="mdel">Usuń dane</button><input id="mfile" type="file" accept=".json,application/json" hidden></div><p id="mmsg" role="status"></p>
 <footer><p>Dane zostają tylko w tej przeglądarce i nic nie jest wysyłane.</p><p>Sylwetka jest liczona z objętości: waga i procent tłuszczu dają objętość ciała, a masy ręki, tułowia i nogi jej podział. To proporcje, a nie skan 3D: twarz, wcięcie w talii, przyczepy mięśni i przebieg nerwów pochodzą z atlasu. Wagi domowe szacują skład ciała z oporu elektrycznego, więc wynik też jest szacunkiem.</p></footer></aside>
-<div id="load"><h1>Człowiek 3D</h1><progress id="pr" max="1" value="0"></progress><span id="lt">Wczytuję model (13 MB)…</span></div>
+<div id="load"><h1>Człowiek 3D</h1><progress id="pr" max="1" value="0"></progress><span id="lt">Wczytuję model (15 MB)…</span></div>
+<script>
+// czytelny komunikat, gdy przegladarka nie moze pokazac modelu
+(()=>{const say=(t,a)=>{const l=document.getElementById('lt');if(!l||window.P3)return;l.textContent=t;l.style.maxWidth='460px';document.getElementById('pr')?.remove();if(a){const x=document.createElement('a');x.href=a;x.textContent='Otwórz działającą stronę';l.after(x)}window.said=true};
+if(location.protocol=='file:')return say('Ten plik otwarty z dysku nie zadziała, bo model leży w osobnych plikach. Otwórz apkę z internetu.','https://mluczak91.github.io/Bieznia/czlowiek/');
+let g=null;try{g=document.createElement('canvas').getContext('webgl2')}catch{}
+if(!g)return say('Ta przeglądarka ma wyłączoną grafikę 3D. W Chrome lub Edge wejdź w Ustawienia → System, włącz akcelerację grafiki (sprzętową) i uruchom przeglądarkę ponownie. Jeśli to nie pomoże, otwórz stronę w innej przeglądarce.');
+g.getExtension('WEBGL_lose_context')?.loseContext();
+addEventListener('error',e=>{if(!window.said)say(e.target?.tagName=='SCRIPT'?'Nie udało się pobrać plików apki. Odśwież stronę klawiszami Ctrl+F5 albo wyłącz na niej blokadę reklam.':'Coś przerwało uruchamianie apki. Odśwież stronę klawiszami Ctrl+F5.')},true)})();
+</script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -291,14 +300,14 @@ function pick(a,pt){sel.v=a;iso=iso&&!!a;const c=$('card');c.hidden=!a;$('tag').
  if(a){c.children[0].textContent=label(a);c.children[1].textContent=a.r.la;c.children[1].hidden=!a.r.la;c.children[2].textContent=a.r.op||'';c.children[2].hidden=!a.r.op;$('tag').textContent=a.r.pl;$('deep').hidden=true;$('twin').hidden=!a.twin;sel.p=pt||near(a)}apply()}
 function near(a){const B=batch[a.r.k],P=B.at.position.array,v=new THREE.Vector3(),b=new THREE.Vector3();let d=1e9;for(let i=a.r.at;i<a.r.at+a.r.i;i+=3){const o=B.I[i]*3;v.set(a.mir?-P[o]:P[o],P[o+1],P[o+2]);const q=v.distanceToSquared(a.c);if(q<d){d=q;b.copy(v)}}return b}
 let fly=null;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function go(dir,tar,dist){const a=innerWidth/innerHeight,t=new THREE.Vector3(...tar),k=dist*(a<.8?1.32:1);
+function go(dir,tar,dist){const a=innerWidth/innerHeight,t=new THREE.Vector3(...tar),k=dist*(a<.8?1.32:1.16);
  const p=new THREE.Vector3(...dir).normalize();const s0=new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)),s1=new THREE.Spherical().setFromVector3(p.multiplyScalar(k*1.75));
  let dt=s1.theta-s0.theta;dt=Math.atan2(Math.sin(dt),Math.cos(dt));fly={t0:performance.now(),d:calm?1:750,s0,s1,dt,a:ctl.target.clone(),b:t}}
 function step(){ // srodek ekranu nad panelem dolnym
  if(!fly)return;const k=Math.min(1,(performance.now()-fly.t0)/fly.d),e=k*k*(3-2*k),s=new THREE.Spherical(fly.s0.radius+(fly.s1.radius-fly.s0.radius)*e,fly.s0.phi+(fly.s1.phi-fly.s0.phi)*e,fly.s0.theta+fly.dt*e);
  ctl.target.lerpVectors(fly.a,fly.b,e);cam.position.setFromSpherical(s).add(ctl.target);if(k>=1)fly=null;kick()}
 
-function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;const p=w<900;cam.setViewOffset(w,h,p?0:-Math.min(200,w*.12),p?-h*.002:0,w,h);cam.updateProjectionMatrix();kick()}
+function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;const p=w<900;cam.setViewOffset(w,h,p?0:-Math.min(200,w*.12),p?-h*.002:-h*.055,w,h);cam.updateProjectionMatrix();kick()}
 function view(i,first){const v=VIEWS[i];let t=v[2],d=v[1];if(typeof t=='string'){const a=insts.find(a=>a.r.pl==t&&a.side!='R');t=a.c.toArray();if(v[4])t[1]+=v[4]}go(d,t,v[3]);if(first){fly.t0=-1e9;step();ctl.update()}}
 const R=new THREE.Vector3(),U=new THREE.Vector3(),Fw=new THREE.Vector3();
 function draw(){
@@ -516,7 +525,7 @@ function tab(t){curTab=t;marks.visible=t=='b';clearLab();for(const b of $('tab')
  if(t!='n'&&nerve!=null){pickNerve(null);sysI=0;stage=1;apply()}if(t=='n'){if(move)startMove(null);xray=0;$('xr').value=0;cut='';explode=0;G.uEx.value=0;$('ex').value=0;pickNerve(nerve??0)}if(t=='j'){stage=0;filter=null;sysI=0;if(move)startMove(null);apply();mePanel()}
  if(t=='m'&&!move)startMove('Bieg');if(t=='b')painMode();else if(paint)setPen(false);size()}
 $('iso').onclick=()=>{iso=!iso;apply()};$('hide').onclick=()=>{hidden.add(sel.v);pick(null)};$('shut').onclick=()=>pick(null);
-$('twin').onclick=()=>{const p=sel.p.clone(),t=sel.v.twin;p.x*=-1;pick(t,t.r==sel.v.r||t.mir!=sel.v.mir?p:null);sel.p=near(t);go(cam.position.clone().sub(ctl.target).multiply(new THREE.Vector3(-1,1,1)).toArray(),[-ctl.target.x,ctl.target.y,ctl.target.z],cam.position.distanceTo(ctl.target)/1.75/(innerWidth/innerHeight<.8?1.32:1))};
+$('twin').onclick=()=>{const p=sel.p.clone(),t=sel.v.twin;p.x*=-1;pick(t,t.r==sel.v.r||t.mir!=sel.v.mir?p:null);sel.p=near(t);go(cam.position.clone().sub(ctl.target).multiply(new THREE.Vector3(-1,1,1)).toArray(),[-ctl.target.x,ctl.target.y,ctl.target.z],cam.position.distanceTo(ctl.target)/1.75/(innerWidth/innerHeight<.8?1.32:1.16))};
 $('reset').onclick=()=>{hidden.clear();off.clear();iso=false;cut='';xray=0;$('xr').value=0;explode=0;G.uEx.value=0;$('ex').value=0;$('exn').textContent='0%';if(move)startMove(null);groups();apply()};
 const shutList=()=>{$('list').hidden=true;$('open').focus()};
 $('open').onclick=()=>{$('list').hidden=false;$('close').focus()};$('close').onclick=shutList;addEventListener('keydown',e=>{if(e.key=='Escape'){if(!$('list').hidden)shutList();else pick(null)}});
