@@ -40,7 +40,7 @@ Geometria pochodzi z atlasu Z-Anatomy (CC BY-SA 4.0), szczegóły w `czlowiek/LI
 
 ## Mój bieg
 
-Osobna apka w folderze `bieg/`: nagranie biegu z boku, szkielet, kąty i kadencja, porównanie nagrań, opis objawów i raport na wizytę. Nie stawia diagnozy.
+Osobna apka w folderze `bieg/`: nagranie biegu z boku, szkielet, kąty i kadencja, porównanie nagrań, opis objawów i raport na wizytę. Nie stawia diagnozy. Zmierzony bieg można odtworzyć i porównać na modelu w Człowieku 3D.
 
 Adres: https://mluczak91.github.io/Bieznia/bieg/
 
