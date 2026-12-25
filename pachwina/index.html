@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pachwina 3D</title>
-<meta name="description" content="Interaktywny model 3D lewej pachwiny: skóra, powięź, mięśnie, naczynia, nerwy, więzadła i kości, z opisami po polsku.">
+<meta name="description" content="Interaktywny model 3D lewej i prawej pachwiny: skóra, powięź, mięśnie, naczynia, nerwy, więzadła i kości, z opisami po polsku.">
 <meta name="theme-color" content="#1b2326">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -30,6 +30,7 @@ header h1{flex:1;white-space:nowrap}header button{pointer-events:auto}
 #card h2{font-size:18px;line-height:1.2;margin:0}#card i{color:var(--mut);font-size:14px}#card p{margin:6px 0 10px;font-size:15px}
 #card div{display:flex;gap:8px;flex-wrap:wrap}#card button{flex:1 1 auto;padding:0 10px}
 #peel{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:10px 14px 6px}
+#side{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}#side button{padding:0}
 #peel label{display:flex;justify-content:space-between;gap:8px;font-size:15px}#peel b{color:var(--acc);text-align:right}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc);display:block}
 #list{position:fixed;inset:0 0 0 auto;width:min(400px,100%);background:#222c2f;padding:calc(12px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;z-index:5}
@@ -55,11 +56,11 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc);displa
 <nav id="views" aria-label="Widoki"></nav>
 <div id="bot">
  <div id="card" hidden><h2></h2><i></i><p></p><div><button id="iso" aria-pressed="false">Tylko to</button><button id="hide">Ukryj</button><button id="shut">Zamknij</button></div></div>
- <div id="peel"><label for="st"><span>Zdejmuj warstwy</span><b id="stn"></b></label><input id="st" type="range" min="0" max="6" step="1" value="2"></div>
+ <div id="peel"><div id="side" role="group" aria-label="Strona ciała"><button data-s="L">Lewa</button><button data-s="R">Prawa</button><button data-s="B">Obie</button></div><label for="st"><span>Zdejmuj warstwy</span><b id="stn"></b></label><input id="st" type="range" min="0" max="6" step="1" value="2"></div>
 </div>
 <aside id="list" hidden aria-label="Lista struktur"><div class="top"><input id="q" type="search" placeholder="Szukaj, np. przywodziciel" aria-label="Szukaj struktury"><button id="close">Zamknij</button></div><div id="groups"></div>
-<footer><p>Model pokazuje lewą stronę ciała mężczyzny w wersji podręcznikowej. U żywych ludzi przebieg naczyń i nerwów bywa inny. Materiał do nauki, nie do stawiania diagnozy.</p>
-<p>Geometria: <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy</a> (CC BY-SA 4.0) na podstawie BodyParts3D, © The Database Center for Life Science (CC BY-SA 2.1 JP). Zmiany: wycięcie okolicy pachwiny, uproszczenie siatek, obliczony przebieg włókien i cienie, dorysowane rozcięgna mięśni brzucha. Pliki model.bin i model.json są na licencji <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pl">CC BY-SA 4.0</a>.</p></footer></aside>
+<footer><p>Lewa i prawa oznaczają strony ciała, nie ekranu: patrząc z przodu, lewa pachwina jest po Twojej prawej. Model pokazuje ciało mężczyzny w wersji podręcznikowej. U żywych ludzi przebieg naczyń i nerwów bywa inny. Materiał do nauki, nie do stawiania diagnozy.</p>
+<p>Geometria: <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy</a> (CC BY-SA 4.0) na podstawie BodyParts3D, © The Database Center for Life Science (CC BY-SA 2.1 JP). Zmiany: wycięcie okolicy pachwiny, uproszczenie siatek, obliczony przebieg włókien i cienie, dorysowane rozcięgna mięśni brzucha, prawa strona to odbicie lewej (poza naczyniami biodrowymi wspólnymi). Pliki model.bin i model.json są na licencji <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pl">CC BY-SA 4.0</a>.</p></footer></aside>
 <div id="load"><h1>Pachwina 3D</h1><progress id="pr" max="1" value="0"></progress><span id="lt">Wczytuję model…</span></div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
@@ -144,12 +145,12 @@ function mat(kind){
  };
  return m;
 }
-const parts=[];let stage=2,off=new Set(),hidden=new Set(),iso=false,dirty=true;
+const MX=-1.4;/* odbicie: x' = MX - x */const parts=[];let side='L',stage=2,off=new Set(),hidden=new Set(),iso=false,dirty=true;
 const kick=()=>{dirty=true};
 async function get(url,size,cb){const r=await fetch(url);if(!r.ok)throw Error(url+' '+r.status);if(!r.body)return r.arrayBuffer();const rd=r.body.getReader(),a=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;cb(n/size)}const o=new Uint8Array(n);let p=0;for(const x of a){o.set(x,p);p+=x.length}return o.buffer}
 async function load(){
  const meta=await(await fetch('model.json')).json();
- const buf=await get('model.bin',6490410,v=>$('pr').value=v);
+ const buf=await get('model.bin',6500612,v=>$('pr').value=v);
  for(const r of meta){
   const n=r.v,dq=(o,l,h)=>{const s=new Uint16Array(buf,o,n*3),d=new Float32Array(n*3);for(let i=0;i<n*3;i++){const k=i%3;d[i]=l[k]+s[i]/65535*(h[k]-l[k])}return d};
   const g=new THREE.BufferGeometry(),P=dq(r.p,r.lo,r.hi),m=new Int8Array(buf,r.m,n*4),N=new Float32Array(n*3),T=new Float32Array(n);
@@ -158,19 +159,42 @@ async function load(){
   g.setAttribute('aQ',new THREE.BufferAttribute(r.q!=null?dq(r.q,r.ql,r.qh):P,3));g.setAttribute('aT',new THREE.BufferAttribute(T,1));
   g.setAttribute('aA',new THREE.BufferAttribute(new Uint8Array(buf,r.a,n),1,true));
   g.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(buf,r.x,r.i):new Uint32Array(buf,r.x,r.i),1));
-  const me=new THREE.Mesh(g,mat(r.k));me.castShadow=r.k!='powiez';me.receiveShadow=true;me.userData=r;g.computeBoundingSphere();g.computeBoundingBox();scene.add(me);parts.push(me);
+  const me=new THREE.Mesh(g,mat(r.k));me.castShadow=r.k!='powiez';me.receiveShadow=true;me.userData=r;add(me,{L:'L',N:'L',M:'M',H:'HL',R:'R'}[r.s]);
  }
 }
+function add(me,s){me.side=s;me.geometry.computeBoundingSphere();me.geometry.computeBoundingBox();scene.add(me);parts.push(me)}
+let mirrored=false;
+function mirror(){ // prawa strona powstaje dopiero, gdy jest potrzebna
+ if(mirrored)return;mirrored=true;
+ for(const m of [...parts]){const r=m.userData;if(r.s!='L'&&r.s!='H')continue;
+  const g=new THREE.BufferGeometry(),o=m.geometry.attributes,fl=(a,c)=>{const d=a.array.slice();for(let i=0;i<d.length;i+=3)d[i]=c-d[i];return new THREE.BufferAttribute(d,3)};
+  const p=fl(o.position,MX);g.setAttribute('position',p);g.setAttribute('normal',fl(o.normal,0));g.setAttribute('aQ',o.aQ===o.position?p:fl(o.aQ,MX));g.setAttribute('aT',o.aT);g.setAttribute('aA',o.aA);
+  const ix=m.geometry.index.array.slice();for(let i=0;i<ix.length;i+=3){const t=ix[i+1];ix[i+1]=ix[i+2];ix[i+2]=t}g.setIndex(new THREE.BufferAttribute(ix,1));
+  const n=new THREE.Mesh(g,mat(r.k));n.castShadow=m.castShadow;n.receiveShadow=true;
+  n.userData={...r,pl:r.n=='Hip bone.l'?'Kość miedniczna prawa':r.n=='Hip bone.r'?'Kość miedniczna lewa':r.pl};add(n,r.s=='H'?'HR':'R')}
+}
+const here=m=>side=='B'?m.side.length==1:m.side=='M'||m.side.endsWith(side);
+const label=m=>m.userData.pl+(side=='B'&&m.side!='M'&&!m.userData.n.startsWith('Hip bone')?(m.side=='L'?' · lewa strona':' · prawa strona'):'');
+function setSide(s,first){
+ const was=side,v=sel.v;side=s;if(s!='L')mirror();hidden.clear();iso=false;
+ for(const b of $('side').children)b.setAttribute('aria-pressed',b.dataset.s==s);
+ try{localStorage.setItem('pachwina-strona',s)}catch{}
+ if(v&&!here(v))pick(parts.find(m=>here(m)&&(m.userData.n==v.userData.n||m.userData.n.slice(0,-1)==v.userData.n.slice(0,-1)&&/\.[lr]$/.test(v.userData.n)))||null);else if(v)pick(v,sel.p);else apply();
+ groups();$('views').children[8].hidden=s=='B';
+ if(first||s==was)return;
+ if(s!='B'&&was!='B'){fly=null;cam.position.x=MX-cam.position.x;ctl.target.x=MX-ctl.target.x;kick()}
+ else view(0)}
+function view(i,g){const[,d,t,s]=VIEWS[i];go(...(side=='B'?(i==6?[d,[-.7,0,0],s*1.1]:i==0||i==7?[[0,0,d[2]],[-.7,t[1],0],s*1.32]:[[0,d[1],1],[-.7,t[1],t[2]],s*1.7]):[side=='R'?[-d[0],d[1],d[2]]:d,side=='R'?[MX-t[0],t[1],t[2]]:t,s]))}
 function apply(){
- for(const m of parts){const r=m.userData,mt=m.material,under=stage==0&&!off.has('skora')&&(r.k=='powiez'||r.k=='powrozek'||/Sartorius|pudendal|Genital/.test(r.n)),on=stage<=r.d&&!under&&!off.has(r.k)&&!hidden.has(m),s=m==sel.v;
-  const ghost=iso&&sel.v&&!s;m.visible=(on||s)&&!(ghost&&(r.k=='skora'||r.k=='powiez'));
+ for(const m of parts){const r=m.userData,mt=m.material,under=stage==0&&!off.has('skora')&&(r.k=='powiez'||r.k=='powrozek'||/Sartorius|pudendal|Genital/.test(r.n)),on=here(m)&&stage<=r.d&&!under&&!off.has(r.k)&&!hidden.has(m),s=m==sel.v;
+  const ghost=iso&&sel.v&&!s;m.visible=here(m)&&(on||s)&&!(ghost&&(r.k=='skora'||r.k=='powiez'));
   const tr=ghost||mt.userData.tr,op=ghost?.07:mt.userData.op;
   if(mt.transparent!=tr){mt.transparent=tr;mt.needsUpdate=true}mt.opacity=op;mt.depthWrite=!ghost;m.castShadow=!ghost&&r.k!='powiez';m.renderOrder=ghost?2:r.k=='powiez'?1:0;
   mt.userData.u.uSel.value=s&&!iso?1:0}
  $('stn').textContent=STAGE[stage];$('st').value=stage;$('st').setAttribute('aria-valuetext',STAGE[stage]);
  $('reset').hidden=!(hidden.size||off.size||iso);$('iso').setAttribute('aria-pressed',iso);kick()}
 function pick(m,pt){sel.v=m;iso=iso&&!!m;const c=$('card');c.hidden=!m;$('tag').hidden=!m;
- if(m){const r=m.userData;c.children[0].textContent=r.pl;c.children[1].textContent=r.la;c.children[2].textContent=r.op;$('tag').textContent=r.pl;sel.p=pt||nearest(m)}apply()}
+ if(m){const r=m.userData;c.children[0].textContent=label(m);c.children[1].textContent=r.la;c.children[2].textContent=r.op;$('tag').textContent=label(m);sel.p=pt||nearest(m)}apply()}
 function nearest(m){const p=m.geometry.attributes.position,c=m.geometry.boundingBox.getCenter(new THREE.Vector3()),v=new THREE.Vector3(),b=new THREE.Vector3();let d=1e9;for(let i=0;i<p.count;i+=3){v.fromBufferAttribute(p,i);const q=v.distanceToSquared(c);if(q<d){d=q;b.copy(v)}}return b}
 let fly=null;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function go(dir,tar,dist){const a=innerWidth/innerHeight,t=new THREE.Vector3(...tar),k=dist*(a<.8?1.32:1);
@@ -179,10 +203,10 @@ function go(dir,tar,dist){const a=innerWidth/innerHeight,t=new THREE.Vector3(...
 function step(){ // srodek ekranu nad panelem dolnym
  if(!fly)return;const k=Math.min(1,(performance.now()-fly.t0)/fly.d),e=k*k*(3-2*k),s=new THREE.Spherical(fly.s0.radius+(fly.s1.radius-fly.s0.radius)*e,fly.s0.phi+(fly.s1.phi-fly.s0.phi)*e,fly.s0.theta+fly.dt*e);
  ctl.target.lerpVectors(fly.a,fly.b,e);cam.position.setFromSpherical(s).add(ctl.target);if(k>=1)fly=null;kick()}
-function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;const portrait=w<900;cam.setViewOffset(w,h,portrait?0:-Math.min(200,w*.12),portrait?h*.03:0,w,h);cam.updateProjectionMatrix();kick()}
+function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;const portrait=w<900;cam.setViewOffset(w,h,portrait?0:-Math.min(200,w*.12),portrait?h*.05:0,w,h);cam.updateProjectionMatrix();kick()}
 const R=new THREE.Vector3(),U=new THREE.Vector3(),Fw=new THREE.Vector3(),W=new THREE.Vector3();
 function draw(){
- cam.updateMatrixWorld();cam.matrixWorld.extractBasis(R,U,Fw);const o=W.set(.1,0,0);
+ cam.updateMatrixWorld();cam.matrixWorld.extractBasis(R,U,Fw);const o=W.set(side=='B'?-.7:side=='R'?MX-.1:.1,0,0);
  key.target.position.copy(o);key.position.copy(o).addScaledVector(R,-3.4).addScaledVector(U,4.4).addScaledVector(Fw,5);
  rim.target.position.copy(o);rim.position.copy(o).addScaledVector(R,5).addScaledVector(U,1).addScaledVector(Fw,-2.5);
  key.target.updateMatrixWorld();rim.target.updateMatrixWorld();ren.render(scene,cam);
@@ -202,21 +226,21 @@ $('iso').onclick=()=>{iso=!iso;apply()};$('hide').onclick=()=>{if(stage<=sel.v.u
 $('reset').onclick=()=>{hidden.clear();off.clear();iso=false;groups();apply()};
 const shutList=()=>{$('list').hidden=true;$('open').focus()};
 $('open').onclick=()=>{$('list').hidden=false;$('close').focus()};$('close').onclick=shutList;addEventListener('keydown',e=>{if(e.key=='Escape'){if(!$('list').hidden)shutList();else pick(null)}});
-VIEWS.forEach(([n,d,t,s,g])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(g!=null){stage=g;hidden.clear();if(sel.v)pick(null)}apply();go(d,t,s)};$('views').append(b)});
+VIEWS.forEach(([n,,,,g],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(g!=null){stage=g;hidden.clear();if(sel.v)pick(null)}apply();view(i)};$('views').append(b)});
 const nrm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
 function groups(){const q=nrm($('q').value.trim()),G=$('groups');G.textContent='';let any=0;
- for(const k in KIND){const L=parts.filter(m=>m.userData.k==k&&(!q||nrm(m.userData.pl+' '+m.userData.la).includes(q)));if(!L.length)continue;any=1;
+ for(const k in KIND){const L=parts.filter(m=>here(m)&&m.userData.k==k&&(!q||nrm(m.userData.pl+' '+m.userData.la).includes(q)));if(!L.length)continue;any=1;if(side=='B')L.sort((a,b)=>a.userData.p-b.userData.p);
   const s=document.createElement('section'),h=document.createElement('h3'),c=document.createElement('span'),e=document.createElement('em'),b=document.createElement('button');
   c.style.background=KIND[k][1];e.textContent=KIND[k][0];b.textContent=off.has(k)?'Ukryte':'Widoczne';b.setAttribute('aria-pressed',!off.has(k));b.setAttribute('aria-label',KIND[k][0]+' – widoczność');b.onclick=()=>{off.has(k)?off.delete(k):off.add(k);groups();apply()};
-  h.append(c,e,b);s.append(h);for(const m of L){const x=document.createElement('button');x.textContent=m.userData.pl;x.onclick=()=>show(m);s.append(x)}G.append(s)}
+  h.append(c,e,b);s.append(h);for(const m of L){const x=document.createElement('button');x.textContent=label(m);x.onclick=()=>show(m);s.append(x)}G.append(s)}
  if(!any)G.textContent='Nic nie znalazłem pod tą nazwą.'}
 function show(m){const r=m.userData;off.delete(r.k);hidden.delete(m);if(stage>r.d||stage<r.d-1&&r.d>1)stage=r.d;if(r.d==0)stage=0;$('list').hidden=true;pick(m);groups();
- const c=m.geometry.boundingSphere.center,s=m.geometry.boundingSphere.radius;const b=new THREE.Vector3(...(c.z<-.35?[.35,.05,-1]:[.2,.05,1]));go(b.toArray(),sel.p.toArray(),Math.max(1.2,Math.min(4.6,s*2.1)))}
-$('q').oninput=groups;
+ const c=m.geometry.boundingSphere.center,s=m.geometry.boundingSphere.radius;const w=m.side.endsWith('R')?-1:1,b=new THREE.Vector3(...(c.z<-.35?[.35*w,.05,-1]:[.2*w,.05,1]));go(b.toArray(),sel.p.toArray(),Math.max(1.2,Math.min(4.6,s*2.1)))}
+$('q').oninput=groups;$('side').onclick=e=>{const s=e.target.dataset.s;if(s&&s!=side)setSide(s)};
 size();
-try{await load();groups();apply();{const[,d,t,s]=VIEWS[0];go([.18,.04,1],[.3,.0,0],4.3);fly.d=1;step();fly&&(fly.t0=-1e9,step());ctl.update()}
+try{await load();let s0='L';try{s0=localStorage.getItem('pachwina-strona')||'L'}catch{}setSide(/^[LRB]$/.test(s0)?s0:'L',true);{view(0);fly.d=1;step();fly&&(fly.t0=-1e9,step());ctl.update()}
  $('lt').textContent='Przygotowuję tkanki…';await new Promise(r=>setTimeout(r,30));draw();$('load').remove();
- window.P3={parts,sel,ren,scene,cam,ctl,draw,go,step,pick,show,apply,set stage(v){stage=v;apply()},snap(d,t,s,g){stage=g;apply();go(d,t,s);fly.t0=-1e9;step();ctl.update();draw()}};
+ window.P3={parts,sel,ren,scene,cam,ctl,draw,go,step,pick,show,apply,set stage(v){stage=v;apply()},setSide,snap(i,g){stage=g;apply();view(i);fly.t0=-1e9;step();ctl.update();draw()}};
  if(!location.hash.includes('stop'))requestAnimationFrame(loop)}
 catch(e){console.error(e);$('lt').textContent='Nie udało się wczytać modelu. Sprawdź internet i odśwież stronę.';$('pr').remove()}
 </script>

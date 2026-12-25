@@ -22,7 +22,7 @@ Osoby i zdjęcia zostają w telefonie (pamięć Chrome), a kopię zapisujesz prz
 
 ## Pachwina 3D
 
-Osobna apka w folderze `pachwina/`: interaktywny model 3D lewej pachwiny (skóra, powięź, mięśnie, naczynia, nerwy, więzadła, kości) ze zdejmowaniem warstw i opisami po polsku.
+Osobna apka w folderze `pachwina/`: interaktywny model 3D pachwiny (skóra, powięź, mięśnie, naczynia, nerwy, więzadła, kości) z wyborem strony (lewa, prawa, obie), ze zdejmowaniem warstw i opisami po polsku.
 
 Adres: https://mluczak91.github.io/Bieznia/pachwina/
 
