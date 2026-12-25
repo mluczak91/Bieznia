@@ -30,7 +30,9 @@ Geometria pochodzi z atlasu Z-Anatomy (CC BY-SA 4.0), szczegóły w `pachwina/LI
 
 ## Człowiek 3D
 
-Osobna apka w folderze `czlowiek/`: interaktywny model 3D całego ciała (ponad 1000 struktur) ze zdejmowaniem warstw, wyborem układu, trybem RTG, przekrojami i nazwami po polsku.
+Osobna apka w folderze `czlowiek/`: interaktywny model 3D całego ciała (ponad 1000 struktur) ze zdejmowaniem warstw, wyborem układu, lupą, trybem RTG, przekrojami, rozsuwaniem, podpisami, ruchem (bieg, chód, przysiad i inne) i nazwami po polsku. Ma też dziennik bólu z zaznaczaniem miejsca na ciele i raportem dla fizjoterapeuty.
+
+Wpisy z dziennika bólu zostają w telefonie (pamięć przeglądarki), nic nie jest wysyłane. Repozytorium jest publiczne, więc nie wrzucaj tu plików `dziennik-bolu-*.json` ani `raport-bolu-*.html`.
 
 Adres: https://mluczak91.github.io/Bieznia/czlowiek/
 
