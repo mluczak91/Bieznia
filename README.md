@@ -19,3 +19,11 @@ Osobna apka w folderze `drzewo/`: osoby, rodzice, partnerzy, dzieci, zdjęcia, k
 Adres: https://mluczak91.github.io/Bieznia/drzewo/
 
 Osoby i zdjęcia zostają w telefonie (pamięć Chrome), a kopię zapisujesz przyciskiem „Kopia”. Repozytorium jest publiczne, więc nie wrzucaj tu plików `drzewo-kopia-*.json` ani `.ged`.
+
+## Pachwina 3D
+
+Osobna apka w folderze `pachwina/`: interaktywny model 3D lewej pachwiny (skóra, powięź, mięśnie, naczynia, nerwy, więzadła, kości) ze zdejmowaniem warstw i opisami po polsku.
+
+Adres: https://mluczak91.github.io/Bieznia/pachwina/
+
+Geometria pochodzi z atlasu Z-Anatomy (CC BY-SA 4.0), szczegóły w `pachwina/LICENCJA.txt`.
