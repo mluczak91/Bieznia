@@ -1,0 +1,8 @@
+Pliki model.bin i model.json: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+Źródło: Z-Anatomy - The libre 3D atlas of anatomy - CC BY-SA 4.0 (https://github.com/Z-Anatomy/Models-of-human-anatomy)
+na podstawie: BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 Japan
+Zmiany: wybór i łączenie struktur, uproszczenie siatek, wspólna siatka skóry, domknięty żołądek, dodane spodenki,
+obliczony przebieg włókien i cienie, dorysowane rozcięgna mięśni brzucha, polskie nazwy i opisy,
+prawa strona w większości jako odbicie lewej.
+
+Folder lib: three.js r170, licencja MIT (lib/three-LICENSE.txt)

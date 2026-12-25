@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Człowiek 3D</title>
+<meta name="description" content="Interaktywny model 3D całego ciała: skóra, mięśnie, naczynia, nerwy, narządy, mózg, więzadła i kości, z opisami po polsku, trybem RTG i przekrojami.">
+<meta name="theme-color" content="#1b2326">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--ink:#f1efe9;--mut:#aab4b3;--pan:#222c2fee;--line:#3b484b;--acc:#ffd166}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b2326;color:var(--ink);font:16px/1.45 system-ui,Roboto,sans-serif;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--pan);border-radius:12px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);color:#221a00;border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1{font-size:20px;line-height:1.1;margin:0;font-weight:700}
+header{position:fixed;top:0;left:0;right:0;padding:calc(12px + env(safe-area-inset-top)) 14px 0;display:flex;align-items:center;gap:8px;pointer-events:none}
+header::before{content:'';position:absolute;inset:0 0 -108px;background:linear-gradient(#1b2326e6,#1b232600);z-index:-1}
+header h1{flex:1;white-space:nowrap}header button{pointer-events:auto}
+#views{position:fixed;top:calc(64px + env(safe-area-inset-top));left:0;right:0;display:flex;gap:8px;overflow-x:auto;padding:4px 14px;scrollbar-width:none}
+#views button{flex:none;border-radius:99px;font-size:15px}
+#bot{position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(12px + env(safe-area-inset-bottom));max-width:560px;margin:auto;pointer-events:none}
+#bot>*{pointer-events:auto}
+#card{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+#card h2{font-size:18px;line-height:1.2;margin:0}#card i{color:var(--mut);font-size:14px}#card p{margin:6px 0 10px;font-size:15px}
+#card div{display:flex;gap:8px;flex-wrap:wrap}#card button{flex:1 1 auto;padding:0 10px}
+#peel{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:10px 14px 6px}
+#card div{gap:6px;flex-wrap:nowrap}#card button{padding:0 4px;font-size:14px;white-space:nowrap}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-bottom:8px}.seg button{padding:0 2px;font-size:14px}
+#views{top:calc(58px + env(safe-area-inset-top))}#views button,#sys button{min-height:40px}
+#sys{position:fixed;top:calc(102px + env(safe-area-inset-top));left:0;right:0;display:flex;gap:8px;overflow-x:auto;padding:4px 14px;scrollbar-width:none}#sys button{flex:none;border-radius:99px;font-size:15px}
+#list summary{list-style:none;cursor:pointer;flex:1;display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700}#list summary small{color:var(--mut);font-weight:400}
+#list details>button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 0 8px 24px;font-size:15px}
+#list .row{display:flex;align-items:flex-start;gap:8px;border-top:1px solid var(--line);padding:6px 0}#list .row details{flex:1}#list .row>button{font-size:14px;padding:0 12px}#list summary span{width:14px;height:14px;border-radius:50%;flex:none}
+#peel label{display:flex;justify-content:space-between;gap:8px;font-size:15px}#peel b{color:var(--acc);text-align:right}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--acc);display:block}
+#list{position:fixed;inset:0 0 0 auto;width:min(400px,100%);background:#222c2f;padding:calc(12px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;z-index:5}
+#list .top{display:flex;gap:8px;position:sticky;top:0;background:#222c2f;padding-bottom:8px;z-index:1}
+#q{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#182023;padding:0 12px}
+#list section{border-top:1px solid var(--line);padding:8px 0}
+#list h3{margin:0;font-size:16px;display:flex;align-items:center;gap:10px;min-height:44px}
+#list h3 span{width:14px;height:14px;border-radius:50%;flex:none}#list h3 em{flex:1;font-style:normal}
+#list h3 button{font-size:14px;padding:0 12px}
+#list section>button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 0 8px 24px;font-size:15px}
+#list footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:12px}a{color:var(--acc)}
+#tag{position:fixed;left:0;top:0;pointer-events:none;font-size:14px;font-weight:600;background:var(--acc);color:#221a00;border-radius:8px;padding:3px 8px;white-space:nowrap;will-change:transform}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:12px;text-align:center;padding:30px}
+#load progress{width:min(260px,70vw);accent-color:var(--acc);margin:auto}
+[hidden]{display:none!important}
+@media(min-width:900px){#bot{margin:0;left:0;width:400px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Model 3D człowieka. Przeciągnij, żeby obrócić, dotknij struktury, żeby zobaczyć opis."></canvas>
+<div id="tag" hidden></div>
+<header><h1>Człowiek 3D</h1><button id="reset" hidden>Przywróć</button><button id="open">Struktury</button></header>
+<nav id="views" aria-label="Okolice ciała"></nav>
+<nav id="sys" aria-label="Układy"></nav>
+<div id="bot">
+ <div id="card" hidden><h2></h2><i></i><p></p><div><button id="iso" aria-pressed="false">Tylko to</button><button id="hide">Ukryj</button><button id="twin">Druga strona</button><button id="shut">Zamknij</button></div></div>
+ <div id="peel"><div class="seg" id="tab" role="group" aria-label="Narzędzie"><button data-t="w">Warstwy</button><button data-t="r">RTG</button><button data-t="p">Przekrój</button></div>
+ <div id="tw"><label for="st"><span>Zdejmuj warstwy</span><b id="stn"></b></label><input id="st" type="range" min="0" max="5" step="1" value="1"></div>
+ <div id="tr" hidden><label for="xr"><span>Prześwietl tkanki</span><b id="xrn">0%</b></label><input id="xr" type="range" min="0" max="100" value="0"></div>
+ <div id="tp" hidden><div class="seg" id="ax" role="group" aria-label="Płaszczyzna"><button data-a="">Bez cięcia</button><button data-a="y">Poprzeczny</button><button data-a="z">Czołowy</button><button data-a="x">Strzałkowy</button></div><input id="cp" type="range" min="0" max="1000" value="500" aria-label="Położenie przekroju"></div></div>
+</div>
+<aside id="list" hidden aria-label="Lista struktur"><div class="top"><input id="q" type="search" placeholder="Szukaj, np. łąkotka" aria-label="Szukaj struktury"><button id="close">Zamknij</button></div><div id="groups"></div>
+<footer><p>Lewa i prawa oznaczają strony ciała, nie ekranu. Model pokazuje ciało mężczyzny w wersji podręcznikowej, bez włosów, powięzi i części drobnych struktur. U żywych ludzi przebieg naczyń i nerwów bywa inny. RTG to efekt przezroczystości, a wypełnienie przekroju jest umowne. Materiał do nauki, nie do stawiania diagnozy.</p>
+<p>Geometria: <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy</a> (CC BY-SA 4.0) na podstawie BodyParts3D, © The Database Center for Life Science (CC BY-SA 2.1 JP). Zmiany: wybór i łączenie struktur, uproszczenie siatek, obliczony przebieg włókien i cienie, dorysowane rozcięgna mięśni brzucha, polskie nazwy i opisy, prawa strona w większości jako odbicie lewej. Pliki model.bin i model.json są na licencji <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pl">CC BY-SA 4.0</a>.</p></footer></aside>
+<div id="load"><h1>Człowiek 3D</h1><progress id="pr" max="1" value="0"></progress><span id="lt">Wczytuję model (13 MB)…</span></div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from './lib/OrbitControls.js';
+import {RoomEnvironment} from './lib/RoomEnvironment.js';
+const $=i=>document.getElementById(i);
+const KIND={ // nazwa, kolor, typ shadera, kolor na przekroju
+ skora:['Skóra','#d9a282',5,'#d9b06a'],stroj:['Spodenki i brwi','#4d5b63',6,'#4d5b63'],miesien:['Mięśnie','#a8392f',1,'#8c2a22'],tetnica:['Tętnice','#d5271f',4,'#7d0f0c'],zyla:['Żyły','#3f5a94',4,'#22335c'],
+ nerw:['Nerwy','#e8c547',4,'#cfae3c'],mozg:['Mózg i rdzeń','#cfa39b',6,'#d9c3b0'],narzad:['Narządy','#c08a78',6,'#a5665a'],wezel:['Węzły chłonne','#7d9a55',4,'#5f7840'],wiez:['Więzadła i rozcięgna','#d9d3bd',2,'#c9c2a8'],chrzastka:['Chrząstki','#b9cfd3',4,'#93adb3'],kosc:['Kości i zęby','#e4d6b4',3,'#c79f76']};
+const STAGE=['Skóra','Mięśnie powierzchowne','Mięśnie głębokie','Naczynia, nerwy, narządy','Kości i więzadła','Szkielet'];
+const SYS=[['Wszystko',null,1],['Mięśnie',r=>r.k=='miesien'||r.k=='kosc'||r.k=='chrzastka',1],['Szkielet',r=>r.k=='kosc'||r.k=='chrzastka',5],['Naczynia',r=>r.k=='tetnica'||r.k=='zyla'||r.pl.startsWith('Serce'),3],['Nerwy',r=>r.k=='nerw'||r.k=='mozg',3],['Narządy',r=>r.k=='narzad',3],['Mózg',r=>r.k=='mozg'&&r.pl!='Rdzeń kręgowy',3,'Mózg']];
+// [nazwa, kierunek, struktura w środku kadru albo punkt, odległość]
+const VIEWS=[['Przód',[0,0,1],[0,-.1,0],20],['Tył',[0,0,-1],[0,-.1,0],20],['Bok',[1,0,.05],[0,-.1,0],20],['Głowa',[.45,.02,1],[0,7.35,.1],2.5],['Szyja',[.35,.02,1],[0,5.75,.1],2.1],['Klatka',[.1,.05,1],[0,3.9,.2],4],['Brzuch',[0,.05,1],[0,1.9,.3],3.4],['Pachwina',[0,.02,1],[0,-.3,.2],3.6],['Bark',[.7,.15,1],'Kość ramienna',2.6,1.2],['Dłoń',[.8,0,.6],'Trzecia kość śródręcza',1.8],['Kolano',[.25,.05,1],'Rzepka',1.9],['Stopa',[.9,.45,.8],'Kość klinowata pośrednia',2],['Plecy',[0,.05,-1],[0,3.2,0],5],['Mózg',[.8,.25,.7],[0,7.75,-.1],1.5]];
+const ren=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});
+let PR=Math.min(devicePixelRatio,2);ren.setPixelRatio(PR);ren.localClippingEnabled=true;
+ren.toneMapping=THREE.ACESFilmicToneMapping;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),g=x.createRadialGradient(128,110,10,128,128,190);g.addColorStop(0,'#56666a');g.addColorStop(.55,'#2d393c');g.addColorStop(1,'#161d1f');x.fillStyle=g;x.fillRect(0,0,256,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;scene.background=t}
+const pm=new THREE.PMREMGenerator(ren);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.42;
+const cam=new THREE.PerspectiveCamera(32,1,.05,120);
+const key=new THREE.DirectionalLight(0xfff1e2,2.7);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0006;key.shadow.radius=3;
+const rim=new THREE.DirectionalLight(0xbcd4ff,1.1);scene.add(key,key.target,rim,rim.target);
+const ctl=new OrbitControls(cam,ren.domElement);ctl.enableDamping=true;ctl.dampingFactor=.09;ctl.minDistance=.6;ctl.maxDistance=60;ctl.rotateSpeed=.8;ctl.zoomSpeed=1.2;
+const NOISE=`
+float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fade(vec3 q){vec3 w=fwidth(q);return 1.-smoothstep(.35,1.1,max(w.x,max(w.y,w.z)));}
+`;
+const BODY={1:`
+ vec3 q=vQ; float f1=fade(q*38.),f2=fade(q*110.),f3=fade(q*260.);
+ float a=mix(.5,vn(q*38.+vP*1.5),f1),b=mix(.5,vn(q*110.+vP*4.),f2),c=mix(.5,vn(q*260.+vP*6.),f3);
+ float big=vn(q*13.+vP*1.2);
+ float gap=smoothstep(.30,.12,a)*f1;
+ float cut=step(1.5,vT);
+ float t=smoothstep(.34,.66,vT+((a-.5)*.75+(b-.5)*.35)*smoothstep(0.,.3,vT))*(1.-cut);
+ vec3 red=mix(vec3(.24,.028,.022),vec3(.50,.085,.062),a*.45+b*.35+big*.3);
+ red=mix(red,vec3(.62,.24,.19),gap*.55+smoothstep(.72,.95,c)*.18);
+ vec3 ten=mix(vec3(.60,.54,.45),vec3(.88,.85,.78),b*.55+c*.45)*mix(.86,1.,a);
+ float cell=vn(vP*30.),cc=vn(vP*85.);vec3 sec=mix(vec3(.36,.05,.045),vec3(.55,.11,.09),cc);sec=mix(sec,vec3(.75,.5,.42),smoothstep(.05,.0,abs(cell-.5))*.7);
+ col=mix(mix(red,ten,t),sec,cut);
+ rough=mix(mix(.50,.36,t),.62,cut);
+ hgt=(a*.0065+b*.0028+c*.0009)*mix(1.,.45,t)*(1.-cut)+cut*cc*.003;
+`,2:`
+ vec3 q=vQ; float f2=fade(q*95.),f3=fade(q*240.);
+ float b=mix(.5,vn(q*95.+vP*3.),f2),c=mix(.5,vn(q*240.+vP*5.),f3),m=vn(vP*7.);
+ col=mix(vec3(.55,.49,.38),vec3(.87,.84,.75),b*.5+c*.35+m*.2);rough=.4;hgt=b*.0035+c*.001;
+`,3:`
+ float a=vn(vP*9.),b=vn(vP*42.),c=mix(.5,vn(vP*150.),fade(vP*150.)),cut=step(1.5,vT),t=smoothstep(.3,.7,vT)*(1.-cut);
+ col=mix(vec3(.60,.49,.33),vec3(.82,.74,.57),a*.5+b*.3+c*.25);col=mix(col,vec3(.45,.27,.18),smoothstep(.70,.9,b)*.35);
+ col=mix(col,vec3(.68,.75,.76),t);
+ vec3 sp=mix(vec3(.30,.09,.06),vec3(.80,.66,.46),smoothstep(.42,.56,vn(vP*48.)));col=mix(col,sp,cut);
+ rough=mix(mix(.58,.72,c),.22,t);hgt=(a*.006+b*.0035+c*.0014)*(1.-t*.95);
+`,4:`
+ float a=vn(vP*14.),b=mix(.5,vn(vP*70.),fade(vP*70.));col=base*mix(.72,1.18,a*.6+b*.4);rough=.33;hgt=a*.003+b*.0012;
+`,5:`
+ float a=vn(vP*4.),b=vn(vP*22.),c=mix(.5,vn(vP*170.),fade(vP*170.)),d=mix(.5,vn(vP.yxz*vec3(90.,240.,90.)),fade(vP*240.));
+ col=mix(vec3(.60,.33,.23),vec3(.76,.47,.35),a*.5+b*.35+c*.15);col=mix(col,vec3(.62,.25,.2),smoothstep(.62,.85,vn(vP*9.+3.))*.22);
+ rough=.56+.1*c;hgt=c*.0016+d*.0012+b*.002;
+`,6:`
+ float a=vn(vP*10.),b=vn(vP*46.),c=mix(.5,vn(vP*150.),fade(vP*150.));col=vC*vC*mix(.72,1.22,a*.5+b*.35+c*.2);rough=.36+.12*b;hgt=a*.004+b*.002+c*.0007;
+`};
+const plane=new THREE.Plane(new THREE.Vector3(0,-1,0),0);let cut='';
+function mat(kind,mir){
+ const [,hex,type,sec]=KIND[kind],u={base:{value:new THREE.Color(hex)},uSec:{value:new THREE.Color(sec)},uSel:{value:0},uC:{value:0},uX:{value:0}};
+ const m=new THREE.MeshPhysicalMaterial({side:/skora|stroj|narzad|mozg/.test(kind)?THREE.DoubleSide:THREE.FrontSide,clearcoat:[0,.38,.3,.08,.6,.06,.45][type],clearcoatRoughness:type==4?.22:.34,sheen:type==5?.35:0,sheenColor:new THREE.Color('#ffb59a'),sheenRoughness:.5});
+ m.userData={u,kind};m.clipShadows=true;m.customProgramCacheKey=()=>'h'+type;
+ m.onBeforeCompile=s=>{
+  Object.assign(s.uniforms,u);const vc=type==6;
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aQ;attribute float aT;attribute float aA;varying vec3 vQ,vP;varying float vT,vA;'+(vc?'attribute vec3 aC;varying vec3 vC;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=aQ;vP=position;vT=aT;vA=aA;'+(vc?'vC=aC;':''));
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 base,uSec;uniform float uSel,uX,uC;varying vec3 vQ,vP;varying float vT,vA;'+(vc?'varying vec3 vC;':'')+'\n'+NOISE)
+  .replace('#include <color_fragment>',`vec3 col=vec3(1.);float rough=.5,hgt=0.;{${BODY[type]}}
+   float ao=mix(clamp(vA*1.15,0.,1.),1.,.06+uC*.42);vec3 aoc=pow(vec3(ao),vec3(1.05,1.5,1.55));diffuseColor.rgb=col*mix(aoc,vec3(1.),.12);`)
+  .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(rough+(1.-ao)*.25,.05,1.);')
+  .replace('#include <normal_fragment_maps>',`{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);vec2 dh=vec2(dFdx(hgt),dFdy(hgt));
+   vec3 r1=cross(sy,normal),r2=cross(normal,sx);float de=dot(sx,r1)*faceDirection;vec3 g=sign(de)*(dh.x*r1+dh.y*r2);vec3 nn=abs(de)*normal-g;if(dot(nn,nn)>0.)normal=normalize(nn);}`)
+  .replace('#include <emissivemap_fragment>',`float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.2);totalEmissiveRadiance+=uSel*(vec3(1.,.72,.2)*(.10+fr*.9));
+   float rim=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.);diffuseColor.a*=mix(1.,.25+2.2*rim,uX);`)
+  .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=ao;reflectedLight.indirectSpecular*=ao*ao;reflectedLight.directSpecular*=mix(ao,1.,.3);\n#if defined(USE_CLEARCOAT)\nclearcoatSpecularIndirect*=ao*ao;clearcoatSpecularDirect*=mix(ao,1.,.3);\n#endif')
+  .replace('#include <opaque_fragment>',`#include <opaque_fragment>
+   #if NUM_CLIPPING_PLANES > 0
+   if(!gl_FrontFacing)gl_FragColor=vec4((${vc?'mix(uSec,vC*vC,.6)':'uSec'})*(.55+.18*vn(vP*24.)+uSel*.6),diffuseColor.a);
+   #endif`);
+ };
+ return m;
+}
+const batch={},insts=[];let stage=1,filter=null,sysI=0,off=new Set(),hidden=new Set(),iso=false,xray=0,dirty=true;const sel={v:null,p:null,m:null};
+const kick=()=>{dirty=true};
+async function get(url,size,cb){const r=await fetch(url);if(!r.ok)throw Error(url+' '+r.status);if(!r.body)return r.arrayBuffer();const rd=r.body.getReader(),a=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;cb(n/size)}const o=new Uint8Array(n);let p=0;for(const x of a){o.set(x,p);p+=x.length}return o.buffer}
+
+async function load(){
+ const meta=await(await fetch('model.json')).json(),buf=await get('model.bin',14563760,v=>$('pr').value=v);
+ $('lt').textContent='Przygotowuję tkanki…';await new Promise(r=>setTimeout(r,30));
+ for(const k in KIND){const L=meta.filter(r=>r.k==k),nv=L.reduce((a,r)=>a+r.v,0),ni=L.reduce((a,r)=>a+r.i,0),ty=KIND[k][2],hasQ=ty==1||ty==2;
+  const P=new Float32Array(nv*3),N=new Int8Array(nv*4),Q=hasQ?new Float32Array(nv*3):P,T=new Uint8Array(nv),A=new Uint8Array(nv),C=ty==6?new Uint8Array(nv*4):null,I=new Uint32Array(ni);let v=0,i=0;
+  const dq=(D,o,at,n,l,h)=>{const s=new Uint16Array(buf,o,n*3);for(let j=0;j<n*3;j++){const c=j%3;D[at*3+j]=l[c]+s[j]/65535*(h[c]-l[c])}};
+  for(const r of L){dq(P,r.p,v,r.v,r.lo,r.hi);if(hasQ)r.q!=null?dq(Q,r.q,v,r.v,r.ql,r.qh):Q.set(P.subarray(v*3,(v+r.v)*3),v*3);
+   const m=new Int8Array(buf,r.m,r.v*4);N.set(m,v*4);for(let j=0;j<r.v;j++)T[v+j]=m[j*4+3]/63*255;A.set(new Uint8Array(buf,r.a,r.v),v);
+   if(C){const c=parseInt((r.c||KIND[k][1]).slice(1),16);for(let j=v;j<v+r.v;j++){C[j*4]=c>>16;C[j*4+1]=c>>8&255;C[j*4+2]=c&255}}
+   const x=new Uint16Array(buf,r.x,r.i);for(let j=0;j<r.i;j++)I[i+j]=x[j]+v;r.at=i;v+=r.v;i+=r.i;
+   const c=new THREE.Vector3((r.lo[0]+r.hi[0])/2,(r.lo[1]+r.hi[1])/2,(r.lo[2]+r.hi[2])/2),R=c.distanceTo(new THREE.Vector3(...r.hi));
+   const a={r,mir:false,side:r.s=='M'?'':r.s=='R'?'R':'L',c,R};insts.push(a);
+   if(r.s=='L'){const b={r,mir:true,side:'R',c:c.clone().multiply(new THREE.Vector3(-1,1,1)),R};insts.push(b);a.twin=b;b.twin=a}}
+  const at={position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(N,4,true),aT:new THREE.BufferAttribute(T,1,true),aA:new THREE.BufferAttribute(A,1,true)};at.aQ=hasQ?new THREE.BufferAttribute(Q,3):at.position;if(C)at.aC=new THREE.BufferAttribute(C,4,true);
+  const geo=ix=>{const g=new THREE.BufferGeometry();for(const n in at)g.setAttribute(n,at[n]);g.setIndex(ix);g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),40);return g};
+  const B=batch[k]={I,at,geo,full:new THREE.BufferAttribute(I,1),m:[]};
+  for(const mir of[false,true]){const n=mir?L.filter(r=>r.s=='L').reduce((a,r)=>a+r.i,0):ni;if(!n)continue;const ia=new THREE.BufferAttribute(new Uint32Array(n),1);ia.setUsage(THREE.DynamicDrawUsage);
+   const me=new THREE.Mesh(geo(ia),mat(k));if(mir)me.scale.x=-1;me.frustumCulled=false;me.castShadow=me.receiveShadow=true;scene.add(me);B.m.push(me)}}
+ for(const a of insts)if(a.r.s=='N'||a.r.s=='R')a.twin=insts.find(b=>b!=a&&b.r.pl==a.r.pl&&b.r.k==a.r.k);
+}
+const under=a=>filter?(filter(a.r)&&(a.r.k!='miesien'||stage<=a.r.d)):stage<=a.r.d;
+const COVER=/Jądro|Najądrze|Cewka|Nasieniow|jądrowa|Gałąź płciowa|sromow. zewn/;const shown=a=>!(stage==0&&!filter&&!off.has('stroj')&&COVER.test(a.r.pl))&&under(a)&&!off.has(a.r.k)&&!hidden.has(a);
+const solid=()=>!filter&&!hidden.size&&!off.size&&!cut&&!xray&&!iso; // wtedy można pominąć to, czego i tak nie widać
+function lone(a){const B=batch[a.r.k],g=B.geo(B.full);g.setDrawRange(a.r.at,a.r.i);g.boundingSphere=new THREE.Sphere(a.c.clone().setX(a.mir?-a.c.x:a.c.x),a.R*1.02);const m=new THREE.Mesh(g,B.m[0].material);if(a.mir)m.scale.x=-1;m.updateMatrixWorld();return m}
+function apply(){
+ const quick=solid();
+ for(const k in batch){const B=batch[k];B.m.forEach((me,j)=>{const ix=me.geometry.index,D=ix.array;let n=0;
+   for(const a of insts){if(a.r.k!=k||a.mir!=!!j||a==sel.v||!shown(a)||quick&&a.r.w>stage)continue;D.set(B.I.subarray(a.r.at,a.r.at+a.r.i),n);n+=a.r.i}
+   ix.clearUpdateRanges();ix.addUpdateRange(0,n);ix.needsUpdate=true;me.geometry.setDrawRange(0,n);me.visible=n>0;
+   look(me,k,false)})}
+ if(sel.m){scene.remove(sel.m);sel.m.material.dispose();sel.m=null}
+ if(sel.v){const m=sel.m=lone(sel.v);m.material=mat(sel.v.r.k);m.castShadow=m.receiveShadow=true;look(m,sel.v.r.k,true);scene.add(m)}
+ $('stn').textContent=filter&&!/Mięśnie/.test(SYS[sysI][0])?SYS[sysI][0]:STAGE[stage];$('st').value=stage;$('st').setAttribute('aria-valuetext',STAGE[stage]);$('xrn').textContent=Math.round(xray*100)+'%';
+ $('reset').hidden=!(hidden.size||off.size||iso||cut||xray);$('iso').setAttribute('aria-pressed',iso);
+ [...$('sys').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==sysI));for(const b of $('ax').children)b.setAttribute('aria-pressed',b.dataset.a==cut);kick()}
+function look(me,k,s){const m=me.material,hard=k=='kosc'||k=='chrzastka',gh=iso&&sel.v&&!s,x=!s&&xray&&!hard,tr=!!(gh||x),op=gh?.05:x?Math.pow(1-xray,1.6)*.94+.06:1;
+ const sd=cut||/skora|stroj|narzad|mozg/.test(k)?THREE.DoubleSide:THREE.FrontSide,cp=cut?[plane]:null;
+ if(m.transparent!=tr||m.side!=sd||!!m.clippingPlanes!=!!cp){m.transparent=tr;m.side=sd;m.clippingPlanes=cp;m.needsUpdate=true}
+ m.shadowSide=sd;m.opacity=op;m.depthWrite=!tr||!gh&&xray<.25;m.userData.u.uSel.value=s&&!iso?1:0;m.userData.u.uC.value=cut?1:filter?1.2:0;m.userData.u.uX.value=x?xray:0;me.castShadow=!tr;me.renderOrder=tr?(k=='skora'||k=='stroj'?3:2):0;
+ if(gh&&(k=='skora'||k=='stroj'))me.visible=false}
+const label=a=>a.r.pl+(a.side=='L'?' · lewa strona':a.side=='R'?' · prawa strona':'');
+function pick(a,pt){sel.v=a;iso=iso&&!!a;const c=$('card');c.hidden=!a;$('tag').hidden=!a;
+ if(a){c.children[0].textContent=label(a);c.children[1].textContent=a.r.la;c.children[1].hidden=!a.r.la;c.children[2].textContent=a.r.op||'';c.children[2].hidden=!a.r.op;$('tag').textContent=a.r.pl;$('twin').hidden=!a.twin;sel.p=pt||near(a)}apply()}
+function near(a){const B=batch[a.r.k],P=B.at.position.array,v=new THREE.Vector3(),b=new THREE.Vector3();let d=1e9;for(let i=a.r.at;i<a.r.at+a.r.i;i+=3){const o=B.I[i]*3;v.set(a.mir?-P[o]:P[o],P[o+1],P[o+2]);const q=v.distanceToSquared(a.c);if(q<d){d=q;b.copy(v)}}return b}
+let fly=null;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function go(dir,tar,dist){const a=innerWidth/innerHeight,t=new THREE.Vector3(...tar),k=dist*(a<.8?1.32:1);
+ const p=new THREE.Vector3(...dir).normalize();const s0=new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)),s1=new THREE.Spherical().setFromVector3(p.multiplyScalar(k*1.75));
+ let dt=s1.theta-s0.theta;dt=Math.atan2(Math.sin(dt),Math.cos(dt));fly={t0:performance.now(),d:calm?1:750,s0,s1,dt,a:ctl.target.clone(),b:t}}
+function step(){ // srodek ekranu nad panelem dolnym
+ if(!fly)return;const k=Math.min(1,(performance.now()-fly.t0)/fly.d),e=k*k*(3-2*k),s=new THREE.Spherical(fly.s0.radius+(fly.s1.radius-fly.s0.radius)*e,fly.s0.phi+(fly.s1.phi-fly.s0.phi)*e,fly.s0.theta+fly.dt*e);
+ ctl.target.lerpVectors(fly.a,fly.b,e);cam.position.setFromSpherical(s).add(ctl.target);if(k>=1)fly=null;kick()}
+
+function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;const p=w<900;cam.setViewOffset(w,h,p?0:-Math.min(200,w*.12),p?-h*.002:0,w,h);cam.updateProjectionMatrix();kick()}
+function view(i,first){const v=VIEWS[i];let t=v[2],d=v[1];if(typeof t=='string'){const a=insts.find(a=>a.r.pl==t&&a.side!='R');t=a.c.toArray();if(v[4])t[1]+=v[4]}go(d,t,v[3]);if(first){fly.t0=-1e9;step();ctl.update()}}
+const R=new THREE.Vector3(),U=new THREE.Vector3(),Fw=new THREE.Vector3();
+function draw(){
+ cam.updateMatrixWorld();cam.matrixWorld.extractBasis(R,U,Fw);const o=ctl.target,D=cam.position.distanceTo(o),e=Math.min(10,Math.max(1.2,D*.36)),S=key.shadow.camera;
+ S.left=S.bottom=-e;S.right=S.top=e;S.near=1;S.far=40;S.updateProjectionMatrix();key.shadow.normalBias=.006+e*.004;
+ key.target.position.copy(o);key.position.copy(o).addScaledVector(R,-9).addScaledVector(U,11).addScaledVector(Fw,13);
+ rim.target.position.copy(o);rim.position.copy(o).addScaledVector(R,5).addScaledVector(U,1).addScaledVector(Fw,-2.5);
+ key.target.updateMatrixWorld();rim.target.updateMatrixWorld();ren.render(scene,cam);
+ if(sel.v){const p=sel.p.clone().project(cam),t=$('tag'),x=(p.x+1)/2*innerWidth,y=(1-p.y)/2*innerHeight,w=t.offsetWidth;t.style.transform=`translate(${Math.max(6,Math.min(innerWidth-w-6,x-w/2))}px,${Math.max(172,Math.min(innerHeight-40,y-38))}px)`}}
+let slow=0,last=0;
+function loop(t){requestAnimationFrame(loop);step();ctl.update();if(!dirty){last=0;return}dirty=false;
+ if(last){const d=t-last;slow=d>38?slow+1:Math.max(0,slow-1);if(slow>14&&PR>1){PR=Math.max(1,PR-.35);ren.setPixelRatio(PR);size();slow=0;if(PR<1.4)key.shadow.mapSize.set(1024,1024),key.shadow.map?.dispose(),key.shadow.map=null}}last=t;draw()}
+ctl.addEventListener('change',kick);ctl.addEventListener('start',()=>fly=null);addEventListener('resize',size);
+
+{let d=null;const c=$('c'),rc=new THREE.Raycaster(),v=new THREE.Vector2(),S=new THREE.Sphere();let n=0;
+ c.addEventListener('pointerdown',e=>{n++;d=n==1?[e.clientX,e.clientY,performance.now()]:null});
+ const up=()=>{n=Math.max(0,n-1)};c.addEventListener('pointercancel',()=>{up();d=null});
+ c.addEventListener('pointerup',e=>{up();if(!d||Math.hypot(e.clientX-d[0],e.clientY-d[1])>9||performance.now()-d[2]>600)return;d=null;
+  v.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);rc.setFromCamera(v,cam);let best=null;const hard=xray>.6;
+  for(const a of insts){if(!(shown(a)||a==sel.v)||iso&&a!=sel.v||hard&&a.r.k!='kosc'&&a.r.k!='chrzastka')continue;S.set(a.c,a.R*1.02);if(!rc.ray.intersectsSphere(S))continue;
+   const m=lone(a);for(const h of rc.intersectObject(m,false))if((!cut||plane.distanceToPoint(h.point)>=0)&&(!best||h.distance<best.h.distance))best={a,h}}
+  best?pick(best.a,best.h.point):pick(null)})}
+const setSys=(i,fly)=>{sysI=i;filter=SYS[i][1];stage=SYS[i][2];hidden.clear();if(sel.v)pick(null);else apply();if(fly&&SYS[i][3])view(VIEWS.findIndex(v=>v[0]==SYS[i][3]))};
+$('st').oninput=e=>{stage=+e.target.value;hidden.clear();if(filter&&!(sysI==1&&stage>0&&stage<3)){filter=null;sysI=0}if(sel.v&&!shown(sel.v))pick(null);apply()};
+$('xr').oninput=e=>{xray=e.target.value/100;apply()};
+const EXT={x:[-3.2,3.2],y:[-8.7,8.7],z:[-1.6,1.9]};
+function setCut(){if(cut){const[l,h]=EXT[cut],t=l+(h-l)*$('cp').value/1000;plane.normal.set(cut=='x'?-1:0,cut=='y'?-1:0,cut=='z'?-1:0);plane.constant=t}kick()}
+$('cp').oninput=setCut;$('ax').onclick=e=>{const a=e.target.dataset.a;if(a==null)return;cut=a;if(a)$('cp').value=a=='y'?Math.round((Math.max(-8,Math.min(8,ctl.target.y))+8.7)/17.4*1000):500;apply();setCut();if(a){const t=ctl.target.toArray(),D=Math.max(1.2,cam.position.distanceTo(ctl.target)/2.31);go(a=='y'?[.12,1,.75]:a=='x'?[1,.1,.35]:[.1,.05,1],t,Math.min(D,a=='y'?4.5:D))}};
+$('tab').onclick=e=>{const t=e.target.dataset.t;if(t)tab(t)};
+function tab(t){for(const b of $('tab').children){b.setAttribute('aria-pressed',b.dataset.t==t);$('t'+b.dataset.t).hidden=b.dataset.t!=t}}
+$('iso').onclick=()=>{iso=!iso;apply()};$('hide').onclick=()=>{hidden.add(sel.v);pick(null)};$('shut').onclick=()=>pick(null);
+$('twin').onclick=()=>{const p=sel.p.clone(),t=sel.v.twin;p.x*=-1;pick(t,t.r==sel.v.r||t.mir!=sel.v.mir?p:null);sel.p=near(t);go(cam.position.clone().sub(ctl.target).multiply(new THREE.Vector3(-1,1,1)).toArray(),[-ctl.target.x,ctl.target.y,ctl.target.z],cam.position.distanceTo(ctl.target)/1.75/(innerWidth/innerHeight<.8?1.32:1))};
+$('reset').onclick=()=>{hidden.clear();off.clear();iso=false;cut='';xray=0;$('xr').value=0;groups();apply()};
+const shutList=()=>{$('list').hidden=true;$('open').focus()};
+$('open').onclick=()=>{$('list').hidden=false;$('close').focus()};$('close').onclick=shutList;addEventListener('keydown',e=>{if(e.key=='Escape'){if(!$('list').hidden)shutList();else pick(null)}});
+const chip=(box,n,f)=>{const b=document.createElement('button');b.textContent=n;b.onclick=f;$(box).append(b)};
+VIEWS.forEach((v,i)=>{if(v[0]!='Mózg')chip('views',v[0],()=>view(i))});SYS.forEach((s,i)=>chip('sys',s[0],()=>setSys(i,true)));
+const nrm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/\u2011/g,'-');
+function groups(){const q=nrm($('q').value.trim()),G=$('groups');G.textContent='';let any=0;
+ for(const k in KIND){const L=insts.filter(a=>a.r.k==k&&!a.mir&&a.r.s!='R'&&(!q||nrm(a.r.pl+' '+a.r.la).includes(q)));if(!L.length)continue;any=1;L.sort((a,b)=>a.r.pl.localeCompare(b.r.pl,'pl',{numeric:true}));
+  const w=document.createElement('div');w.className='row';const s=document.createElement('details'),h=document.createElement('summary'),c=document.createElement('span'),e=document.createElement('em'),n=document.createElement('small'),b=document.createElement('button');
+  c.style.background=KIND[k][1];e.style.fontStyle='normal';e.textContent=KIND[k][0];n.textContent=L.length;s.open=!!q;b.textContent=off.has(k)?'Ukryte':'Widoczne';b.setAttribute('aria-pressed',!off.has(k));b.setAttribute('aria-label',KIND[k][0]+' – widoczność');b.onclick=()=>{off.has(k)?off.delete(k):off.add(k);groups();apply()};
+  h.append(c,e,n);s.append(h);for(const a of L){const x=document.createElement('button');x.textContent=a.r.pl;x.onclick=()=>show(a);s.append(x)}w.append(s,b);G.append(w)}
+ if(!any)G.textContent='Nic nie znalazłem pod tą nazwą.'}
+function show(a){const r=a.r;off.delete(r.k);hidden.delete(a);if(filter&&!filter(r)){filter=null;sysI=0}if(!filter)stage=r.d;$('list').hidden=true;pick(a);groups();
+ const w=a.mir?-1:1;go(a.c.z<-.25?[.3*w,.05,-1]:[a.side?.35*w:.2,.05,1],Math.abs(a.R)>3?a.c.toArray():sel.p.toArray(),Math.max(1.1,Math.min(16,a.R*2)))}
+$('q').oninput=groups;
+size();tab('w');
+try{await load();groups();apply();view(0,true);draw();$('load').remove();
+ window.P3={insts,sel,ren,scene,cam,ctl,draw,go,step,pick,show,apply,view,setSys,find:n=>insts.find(a=>a.r.pl==n),snap(i,o={}){if(o.sys!=null)setSys(o.sys);if(o.stage!=null){filter=null;sysI=0;stage=o.stage}if(o.x!=null)xray=o.x;apply();view(i);fly.t0=-1e9;step();ctl.update();draw();return ren.info.render.triangles},cutTo(a,v,d){cut=a;$('cp').value=v;apply();setCut();if(d){go(...d);fly.t0=-1e9;step();ctl.update()}draw()}};
+ if(!location.hash.includes('stop'))requestAnimationFrame(loop)}
+catch(e){console.error(e);$('lt').textContent='Nie udało się wczytać modelu. Sprawdź internet i odśwież stronę.';$('pr')?.remove()}
+</script>
+</body>
+</html>

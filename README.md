@@ -27,3 +27,11 @@ Osobna apka w folderze `pachwina/`: interaktywny model 3D pachwiny (skóra, powi
 Adres: https://mluczak91.github.io/Bieznia/pachwina/
 
 Geometria pochodzi z atlasu Z-Anatomy (CC BY-SA 4.0), szczegóły w `pachwina/LICENCJA.txt`.
+
+## Człowiek 3D
+
+Osobna apka w folderze `czlowiek/`: interaktywny model 3D całego ciała (ponad 1000 struktur) ze zdejmowaniem warstw, wyborem układu, trybem RTG, przekrojami i nazwami po polsku.
+
+Adres: https://mluczak91.github.io/Bieznia/czlowiek/
+
+Geometria pochodzi z atlasu Z-Anatomy (CC BY-SA 4.0), szczegóły w `czlowiek/LICENCJA.txt`.
